@@ -57,7 +57,7 @@ map_links:
 
   - categ: "Development Notes"
     name:  "Competitivity"
-    url:   ""
+    url:   "https://drive.google.com/drive/folders/1W0OyB8hqnDkDGS3UZTxvHgMYB83CLdw-"
 
 
 maps: 
