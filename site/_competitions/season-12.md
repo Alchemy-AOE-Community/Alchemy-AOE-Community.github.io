@@ -41,11 +41,11 @@ map_links:
 
   - categ: "Map Contest"
     name:  "Gallery"
-    url:   ""
+    url:   "https://drive.google.com/file/d/1-8lGoyoQpOMUB4Qfy7l6CPFiANkct9qf/view"
 
   - categ: "Map Contest"
     name:  "Vote"
-    url:   ""
+    url:   "https://forms.gle/etjHUTuHhUFFgTTW7"
 
   - categ: "Map Contest"
     name:  "Results"
