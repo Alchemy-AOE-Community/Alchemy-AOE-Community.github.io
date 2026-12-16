@@ -1,0 +1,1702 @@
+
+/*
+Biebrza
+by Zetnus
+zetnus@outlook.com
+zetnus on Discord
+
+Most recent update: 16 November 2026
+
+Learn about random map scripting: https://tinyurl.com/7xteyu58
+*/
+
+/*
+This map was created for Alchemy leauge.
+It may not be used in other events without first obtaining permission
+or until the associated event is either completed, cancelled, or 6 months have passed.
+specification https://alchemy-aoe-community.github.io/RedirectLatest.html?file=CHEM-CSRM-PL-09
+*/
+
+
+/* map scaling */
+if MAPSIZE_NANO			#const RAW_LENGTH 36	#define 36x36	#define MEDIUM_OR_SMALLER #define TINY_OR_SMALLER	#define MINI_OR_SMALLER
+elseif MAPSIZE_MICRO	#const RAW_LENGTH 60	#define 60x60	#define MEDIUM_OR_SMALLER #define TINY_OR_SMALLER	#define MINI_OR_SMALLER
+elseif MAPSIZE_MINI		#const RAW_LENGTH 80	#define 80x80	#define MEDIUM_OR_SMALLER #define TINY_OR_SMALLER	#define MINI_OR_SMALLER
+elseif MAPSIZE_PUNY		#const RAW_LENGTH 100	#define 100x100	#define MEDIUM_OR_SMALLER #define TINY_OR_SMALLER
+elseif MAPSIZE_TINY		#const RAW_LENGTH 120	#define 120x120	#define MEDIUM_OR_SMALLER #define TINY_OR_SMALLER
+elseif MAPSIZE_SMALL	#const RAW_LENGTH 144	#define 144x144 #define MEDIUM_OR_SMALLER
+elseif MAPSIZE_MEDIUM	#const RAW_LENGTH 168	#define 168x168 #define MEDIUM_OR_SMALLER
+elseif MAPSIZE_NORMAL	#const RAW_LENGTH 200	#define 200x200
+elseif MAPSIZE_LARGE	#const RAW_LENGTH 220	#define 220x220
+elseif MAPSIZE_HUGE		#const RAW_LENGTH 240	#define 240x240	#define HUGE_OR_LARGER
+elseif MAPSIZE_GIANT	#const RAW_LENGTH 252	#define 252x252	#define HUGE_OR_LARGER
+elseif MAPSIZE_MASSIVE	#const RAW_LENGTH 276	#define 276x276	#define HUGE_OR_LARGER
+elseif MAPSIZE_ENORMOUS	#const RAW_LENGTH 300	#define 300x300	#define HUGE_OR_LARGER	#define ENORMOUS_OR_LARGER
+elseif MAPSIZE_COLOSSAL	#const RAW_LENGTH 320	#define 320x320	#define HUGE_OR_LARGER	#define ENORMOUS_OR_LARGER
+elseif MAPSIZE_INCREDIBLE	#const RAW_LENGTH 360	#define 360x360	#define HUGE_OR_LARGER	#define ENORMOUS_OR_LARGER	#define INCREDIBLE_OR_LARGER
+elseif MAPSIZE_MONSTROUS	#const RAW_LENGTH 400	#define 400x400	#define HUGE_OR_LARGER	#define ENORMOUS_OR_LARGER	#define INCREDIBLE_OR_LARGER
+elseif MAPSIZE_LUDICROUS	#const RAW_LENGTH 480	#define 480x480	#define HUGE_OR_LARGER	#define ENORMOUS_OR_LARGER	#define INCREDIBLE_OR_LARGER
+endif
+
+#const SCALE_RND rnd(110,130)
+#const LENGTH (SCALE_RND / 100 * RAW_LENGTH)
+#const AREA (LENGTH * LENGTH)
+#const SCALING_FACTOR (AREA / 10000)
+override_map_size (LENGTH)
+
+if 1_PLAYER_GAME	#const PLAYER_COUNT 1
+elseif 2_PLAYER_GAME	#const PLAYER_COUNT 2
+elseif 3_PLAYER_GAME	#const PLAYER_COUNT 3
+elseif 4_PLAYER_GAME	#const PLAYER_COUNT 4
+elseif 5_PLAYER_GAME	#const PLAYER_COUNT 5
+elseif 6_PLAYER_GAME	#const PLAYER_COUNT 6
+elseif 7_PLAYER_GAME	#const PLAYER_COUNT 7
+elseif 8_PLAYER_GAME	#const PLAYER_COUNT 8
+endif
+
+#const OAK_BUSH_FOREST 20
+#const ICE_NAVIGABLE 26
+#const WATER_BRIDGE 28
+#const GRAVEL 70
+#const UNDERBRUSH 71
+#const UNDERBRUSH_SNOW 72
+#const SNOW_STRONG 74
+#const SNOW_LIGHT 73
+#const DIRT_MUD 76
+#const BUSH_FOREST 89
+#const REED_FOREST 92
+#const WATER_GREEN 95
+#const WATER_BROWN 96
+#const PASTURE_66 121
+
+start_random
+	percent_chance 25 #define SUMMER
+	percent_chance 25 #define WINTER
+	percent_chance 25 #define AUTUMN
+	percent_chance 25 #define SPRING
+end_random
+ 
+if SUMMER
+	#const MAP_BASE_TERRAIN DLC_JUNGLEGRASS
+	#const RIVER_TERRAIN YELLOW_SHALLOW
+	#const OXBOW_WATER YELLOW_SHALLOW
+	#const CROSSING MUDDY_SHALLOW
+	#const DEEP_RIVER MUDDY_SHALLOW
+	#const HILL PASTURE_66
+	#const HILL_EDGE DIRT2
+	#const OXBOW_HILL REED_FOREST
+	#const PLACEHOLDER GRASS3
+	#const FOREST_A BUSH_FOREST
+	#const FOREST_B BIRCH_FOREST
+	#const FOREST_C OAK_BUSH_FOREST
+	#const BEACH_TYPE DLC_BEACH3
+	#const MASK_A WATER_BROWN
+	#const MASK_B YELLOW_SHALLOW_WATER
+	#const MASK_C SHALLOW
+	#const MASK_D WATER_BROWN
+	
+	#const STRAGGLER_A DLC_AFRICANBUSH
+	#const STRAGGLER_B BIRCH_TREE
+	
+	#const WD_TYPE WD_SWAMP
+	#const CC_TYPE CC_SWAMP
+elseif WINTER
+	#const MAP_BASE_TERRAIN SNOW_SOFT_STRONG
+	#const RIVER_TERRAIN ICE_SOFT
+	#const OXBOW_WATER ICE_SOFT
+	#const CROSSING ICE_SOFT
+	#const DEEP_RIVER ICE
+	#const HILL SNOW_STRONG
+	#const HILL_EDGE GRAVEL
+	#const OXBOW_HILL ICE_SOFT
+	#const PLACEHOLDER SNOW_SOFT_LIGHT
+	#const FOREST_A DLC_FORESTDEAD
+	#const FOREST_B DLC_FORESTSNOWAUTUMN
+	#const FOREST_C SNOW_FOREST
+	#const BEACH_TYPE ICYSHORE
+	#const MASK_A DLC_NEWSHALLOW
+	#const MASK_B SNOW_STRONG
+	#const MASK_C UNDERBRUSH_SNOW
+	#const MASK_D YELLOW_SHALLOW
+	#const STRAGGLER_A DLC_AFRICANBUSH_2
+	#const STRAGGLER_B DLC_DEADTREE
+	
+	#const WD_TYPE WD_DEFAULT
+	#const CC_TYPE CC_WINTER
+elseif SPRING
+	#const MAP_BASE_TERRAIN SNOW_LIGHT
+	#const RIVER_TERRAIN MUDDY_SHALLOW
+	#const OXBOW_WATER MUDDY_SHALLOW
+	#const CROSSING ICE
+	#const DEEP_RIVER MUDDY_SHALLOW
+	#const HILL GRASS_FLOWERS_1
+	#const HILL_EDGE DIRT3
+	#const OXBOW_HILL ICE_SOFT
+	#const PLACEHOLDER GRASS2
+	#const FOREST_A BUSH_FOREST
+	#const FOREST_B BIRCH_FOREST
+	#const FOREST_C GREEN_OAK_FOREST
+	#const BEACH_TYPE ICYSHORE
+	#const MASK_A MUDDY_SHALLOW
+	#const MASK_B YELLOW_SHALLOW_WATER
+	#const MASK_C YELLOW_SHALLOW
+	#const MASK_D WATER_BROWN
+	
+	#const STRAGGLER_A DLC_AFRICANBUSH_2
+	#const STRAGGLER_B DLC_AFRICANBUSH_2
+	
+	#const WD_TYPE WD_DIMMED
+	#const CC_TYPE CC_SPRING
+elseif AUTUMN
+	#const MAP_BASE_TERRAIN GRASS3
+	#const RIVER_TERRAIN ICE
+	#const OXBOW_WATER ICE
+	#const CROSSING MUDDY_SHALLOW
+	#const DEEP_RIVER MUDDY_SHALLOW
+	#const HILL SNOW
+	#const HILL_EDGE DIRT2
+	#const OXBOW_HILL REED_FOREST
+	#const PLACEHOLDER GRASS2
+	#const FOREST_A BUSH_FOREST
+	#const FOREST_B DLC_FORESTAUTUMN
+	#const FOREST_C DLC_FORESTSNOWAUTUMN
+	#const BEACH_TYPE DLC_BEACH3
+	#const MASK_A YELLOW_SHALLOW
+	#const MASK_B MUDDY_SHALLOW
+	#const MASK_C SNOW_LIGHT
+	#const MASK_D SNOW_SOFT_LIGHT
+
+	#const STRAGGLER_A DLC_AUTUMNTREE
+	#const STRAGGLER_B ASIAN_MAPLE_AUTUMN_TREE
+	
+	#const WD_TYPE WD_MURKY
+	#const CC_TYPE CC_AUTUMN
+endif
+
+#const ONGRID_PLACEHOLDER 278
+#const STORMY_DOG 544
+#const REED_TREE 1350
+#const OWL 2490
+#const FALCON 1056
+
+/* =================================================================================================== */
+<PLAYER_SETUP>
+
+random_placement
+nomad_resources
+force_nomad_treaty
+behavior_version 2
+
+/* Polish Horse */
+start_random
+percent_chance 20 #const POLISH_HORSE 814
+percent_chance 20 #const POLISH_HORSE 1356
+percent_chance 20 #const POLISH_HORSE 1602
+percent_chance 20 #const POLISH_HORSE 1604
+percent_chance 20 #const POLISH_HORSE 1606
+end_random
+effect_percent MUL_ATTRIBUTE POLISH_HORSE ATTR_HITPOINTS 200
+effect_percent MUL_ATTRIBUTE POLISH_HORSE ATTR_LINE_OF_SIGHT 050
+
+/* Kestutis of Lithuania */
+#const KoL 1146
+effect_amount GAIA_SET_ATTRIBUTE KoL ATTR_NAME_ID 106207
+effect_amount GAIA_SET_ATTRIBUTE KoL ATTR_ICON_ID 376
+effect_amount GAIA_SET_ATTRIBUTE KoL ATTR_STANDING_GRAPHIC 12367
+effect_amount GAIA_SET_ATTRIBUTE KoL ATTR_HITPOINTS 1297
+effect_amount GAIA_SET_ATTRIBUTE KoL ATTR_STORAGE_VALUE -1382
+effect_amount GAIA_SET_ATTRIBUTE KoL ATTR_BLAST_DEFENSE 0
+
+#const ENTOURAGE 1144
+effect_amount GAIA_SET_ATTRIBUTE ENTOURAGE ATTR_NAME_ID 5068
+effect_amount GAIA_SET_ATTRIBUTE ENTOURAGE ATTR_ICON_ID 1
+effect_amount GAIA_SET_ATTRIBUTE ENTOURAGE ATTR_STANDING_GRAPHIC 933
+effect_amount GAIA_SET_ATTRIBUTE ENTOURAGE ATTR_BLAST_DEFENSE 0
+
+/* change the beaches */
+#const BUILDING 199
+#const DEAD_BUILDING 278
+effect_percent GAIA_SET_ATTRIBUTE BUILDING ATTR_RADIUS_1 50
+effect_percent GAIA_SET_ATTRIBUTE BUILDING ATTR_RADIUS_2 50
+effect_amount GAIA_SET_ATTRIBUTE BUILDING ATTR_FOUNDATION_TERRAIN DLC_WETBEACH
+effect_amount GAIA_SET_ATTRIBUTE BUILDING ATTR_HITPOINTS 0
+effect_amount GAIA_SET_ATTRIBUTE BUILDING ATTR_STANDING_GRAPHIC 19660
+effect_amount GAIA_SET_ATTRIBUTE DEAD_BUILDING ATTR_STORAGE_VALUE 0
+effect_amount GAIA_SET_ATTRIBUTE DEAD_BUILDING ATTR_STANDING_GRAPHIC 19660
+
+/* Disable trade for matches set to Low Resources for FFA/3-4 teams */
+if LOW_RESOURCES
+    #const TRADE_CART_ENABLER 161
+    #const TRADE_COG_ENABLER 180
+    #const TRADE_CARAVAN_ENABLER 48
+    #const HINDU_CARAVANSERAI_ENABLER 518
+    #const PERSIAN_CARAVANSERAI_ENABLER 552
+    #const SILK_ROAD 499
+    effect_amount DISABLE_TECH TRADE_COG_ENABLER ATTR_DISABLE 180
+    effect_amount DISABLE_TECH TRADE_CART_ENABLER ATTR_DISABLE 161
+    effect_amount DISABLE_TECH TRADE_CARAVAN_ENABLER ATTR_DISABLE 48
+    effect_amount DISABLE_TECH HINDU_CARAVANSERAI_ENABLER ATTR_DISABLE 518
+    effect_amount DISABLE_TECH PERSIAN_CARAVANSERAI_ENABLER ATTR_DISABLE 552
+    effect_amount DISABLE_TECH SILK_ROAD ATTR_DISABLE 499
+endif
+
+effect_amount GAIA_SET_ATTRIBUTE STORMY_DOG ATTR_HERO_STATUS 64
+effect_amount GAIA_SET_ATTRIBUTE STORMY_DOG ATTR_HERO_GLOW_GRAPHIC 12223
+
+
+water_definition WD_TYPE
+
+/* =================================================================================================== */
+<LAND_GENERATION>
+
+base_terrain MAP_BASE_TERRAIN
+
+create_player_lands { zone 50 base_size 0 land_percent 0 circle_radius 1 0 }
+
+start_random
+	percent_chance 50
+		#define RIVER_AXIS_X
+	percent_chance 50
+		#define RIVER_AXIS_Y
+end_random
+
+start_random
+	percent_chance 50
+		#define LEFT_FIRST
+	percent_chance 50
+		#define RIGHT_FIRST
+end_random
+
+if RIVER_AXIS_X
+	#const RIVER_START_X 1
+	#const RIVER_START_Y rnd(33,66)
+	#const RIVER_END_X 99
+	#const RIVER_END_Y (100 - RIVER_START_Y)
+elseif RIVER_AXIS_Y
+	#const RIVER_START_X rnd(33,66)
+	#const RIVER_START_Y 1
+	#const RIVER_END_X (100 - RIVER_START_X)
+	#const RIVER_END_Y 99
+endif
+
+
+#const RIVER_WIDTH 3
+#const RIVER_MAX rnd(20,25)
+#const RIVER_CURVE (RIVER_MAX + 5)
+#const OXBOW_AXIS (RIVER_MAX - 5)
+
+
+#const CURVE_1_OFFSET rnd(-10,10)
+#const CURVE_2_OFFSET rnd(-10,10)
+#const CURVE_3_OFFSET rnd(-10,10)
+#const CURVE_4_OFFSET rnd(-10,10)
+#const CURVE_5_OFFSET rnd(-10,10)
+
+
+
+#const OXBOW_POS_OFFSET 2
+#const OXBOW_SIZE (LENGTH / 8.5)
+#const OXBOW_SIZE_OFFSET 2
+#const OXBOW_LAND MAP_BASE_TERRAIN
+
+
+#const OXBOW1 rnd(10,20)
+#const OXBOW2 rnd(45,55)
+#const OXBOW3 rnd(90,90)
+#const OXBOW4 rnd(10,20)
+#const OXBOW5 rnd(45,55)
+#const OXBOW6 rnd(80,90)
+
+/* oxbow lakes */
+create_land {
+	if RIVER_AXIS_X	land_position OXBOW1 OXBOW_AXIS
+	elseif RIVER_AXIS_Y	land_position OXBOW_AXIS OXBOW1
+	endif
+	terrain_type OXBOW_WATER
+	set_circular_base base_size OXBOW_SIZE
+	number_of_tiles 0
+}
+create_land {
+	if RIVER_AXIS_X land_position OXBOW1 (OXBOW_AXIS + OXBOW_POS_OFFSET)
+	elseif RIVER_AXIS_Y land_position (OXBOW_AXIS + OXBOW_POS_OFFSET) OXBOW1
+	endif
+	terrain_type OXBOW_LAND
+	set_circular_base base_size (OXBOW_SIZE - OXBOW_SIZE_OFFSET)
+	number_of_tiles 0
+}
+
+create_land {
+	if RIVER_AXIS_X	land_position OXBOW2 OXBOW_AXIS
+	elseif RIVER_AXIS_Y	land_position OXBOW_AXIS OXBOW2
+	endif
+	terrain_type OXBOW_WATER
+	set_circular_base base_size OXBOW_SIZE
+	number_of_tiles 0
+}
+create_land {
+	if RIVER_AXIS_X land_position OXBOW2 (OXBOW_AXIS + OXBOW_POS_OFFSET)
+	elseif RIVER_AXIS_Y land_position (OXBOW_AXIS + OXBOW_POS_OFFSET) OXBOW2
+	endif
+	terrain_type OXBOW_LAND
+	set_circular_base base_size (OXBOW_SIZE - OXBOW_SIZE_OFFSET)
+	number_of_tiles 0
+}
+
+create_land {
+	if RIVER_AXIS_X	land_position OXBOW3 OXBOW_AXIS
+	elseif RIVER_AXIS_Y	land_position OXBOW_AXIS OXBOW3
+	endif
+	terrain_type OXBOW_WATER
+	set_circular_base base_size OXBOW_SIZE
+	number_of_tiles 0
+}
+create_land {
+	if RIVER_AXIS_X land_position OXBOW3 (OXBOW_AXIS + OXBOW_POS_OFFSET)
+	elseif RIVER_AXIS_Y land_position (OXBOW_AXIS + OXBOW_POS_OFFSET) OXBOW3
+	endif
+	terrain_type OXBOW_LAND
+	set_circular_base base_size (OXBOW_SIZE - OXBOW_SIZE_OFFSET)
+	number_of_tiles 0
+}
+
+create_land {
+	if RIVER_AXIS_X	land_position OXBOW4 (100 - OXBOW_AXIS)
+	elseif RIVER_AXIS_Y	land_position (100 - OXBOW_AXIS) OXBOW4
+	endif
+	terrain_type OXBOW_WATER
+	set_circular_base base_size OXBOW_SIZE
+	number_of_tiles 0
+}
+create_land {
+	if RIVER_AXIS_X land_position OXBOW4 (100 - OXBOW_AXIS - OXBOW_POS_OFFSET)
+	elseif RIVER_AXIS_Y land_position (100 - OXBOW_AXIS - OXBOW_POS_OFFSET) OXBOW4
+	endif
+	terrain_type OXBOW_LAND
+	set_circular_base base_size (OXBOW_SIZE - OXBOW_SIZE_OFFSET)
+	number_of_tiles 0
+}
+
+create_land {
+	if RIVER_AXIS_X	land_position OXBOW5 (100 - OXBOW_AXIS)
+	elseif RIVER_AXIS_Y	land_position (100 - OXBOW_AXIS) OXBOW5
+	endif
+	terrain_type OXBOW_WATER
+	set_circular_base base_size OXBOW_SIZE
+	number_of_tiles 0
+}
+create_land {
+	if RIVER_AXIS_X land_position OXBOW5 (100 - OXBOW_AXIS - OXBOW_POS_OFFSET)
+	elseif RIVER_AXIS_Y land_position (100 - OXBOW_AXIS - OXBOW_POS_OFFSET) OXBOW5
+	endif
+	terrain_type OXBOW_LAND
+	set_circular_base base_size (OXBOW_SIZE - OXBOW_SIZE_OFFSET)
+	number_of_tiles 0
+}
+
+create_land {
+	if RIVER_AXIS_X	land_position OXBOW6 (100 - OXBOW_AXIS)
+	elseif RIVER_AXIS_Y	land_position (100 - OXBOW_AXIS) OXBOW6
+	endif
+	terrain_type OXBOW_WATER
+	set_circular_base base_size OXBOW_SIZE
+	number_of_tiles 0
+}
+create_land {
+	if RIVER_AXIS_X land_position OXBOW6 (100 - OXBOW_AXIS - OXBOW_POS_OFFSET)
+	elseif RIVER_AXIS_Y land_position (100 - OXBOW_AXIS - OXBOW_POS_OFFSET) OXBOW6
+	endif
+	terrain_type OXBOW_LAND
+	set_circular_base base_size (OXBOW_SIZE - OXBOW_SIZE_OFFSET)
+	number_of_tiles 0
+}
+
+
+
+
+
+/* begin river */
+create_land {
+	zone 1
+	land_position RIVER_START_X RIVER_START_Y
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+
+create_land {
+	zone 2
+	if RIVER_AXIS_X	land_position (RIVER_START_X + 10) RIVER_START_Y
+	elseif RIVER_AXIS_Y	land_position RIVER_START_X (RIVER_START_Y + 10)
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+
+
+
+/* bend 1 */
+create_land {
+	zone 3
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 5) (RIVER_CURVE + CURVE_1_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 5) (100 - RIVER_CURVE + CURVE_1_OFFSET)
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (RIVER_CURVE + CURVE_1_OFFSET) (RIVER_START_Y + 5)
+		elseif RIGHT_FIRST	land_position (100 - RIVER_CURVE + CURVE_1_OFFSET) (RIVER_START_Y + 5)
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+create_land {
+	zone 4
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 15) (RIVER_MAX + CURVE_1_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 15) (100 - RIVER_MAX + CURVE_1_OFFSET)
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (RIVER_MAX + CURVE_1_OFFSET) (RIVER_START_Y + 15) 
+		elseif RIGHT_FIRST	land_position (100 - RIVER_MAX + CURVE_1_OFFSET) (RIVER_START_Y + 15)
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+create_land {
+	zone 5
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 25) (RIVER_CURVE + CURVE_1_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 25) (100 - RIVER_CURVE + CURVE_1_OFFSET)
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (RIVER_CURVE + CURVE_1_OFFSET) (RIVER_START_Y + 25) 
+		elseif RIGHT_FIRST	land_position (100 - RIVER_CURVE + CURVE_1_OFFSET) (RIVER_START_Y + 25) 
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+
+/* midpoint 1.5 */
+create_land {
+	zone 6
+	if RIVER_AXIS_X	land_position 22.5 50
+	elseif RIVER_AXIS_Y	land_position 50 22.5
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}	
+
+/* bend 2 */
+create_land {
+	zone 7
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 20) (100 - RIVER_CURVE + CURVE_2_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 20) (RIVER_CURVE + CURVE_2_OFFSET)
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (100 - RIVER_CURVE + CURVE_2_OFFSET) (RIVER_START_Y + 20)
+		elseif RIGHT_FIRST	land_position (RIVER_CURVE + CURVE_2_OFFSET) (RIVER_START_Y + 20)
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+create_land {
+	zone 8
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 30) (100 - RIVER_MAX + CURVE_2_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 30) (RIVER_MAX  + CURVE_2_OFFSET)
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (100 - RIVER_MAX + CURVE_2_OFFSET) (RIVER_START_Y + 30) 
+		elseif RIGHT_FIRST	land_position (RIVER_MAX + CURVE_2_OFFSET) (RIVER_START_Y + 30)
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+create_land {
+	zone 9
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 40) (100 - RIVER_CURVE + CURVE_2_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 40) (RIVER_CURVE + CURVE_2_OFFSET)
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (100 - RIVER_CURVE + CURVE_2_OFFSET) (RIVER_START_Y + 40) 
+		elseif RIGHT_FIRST	land_position (RIVER_CURVE + CURVE_2_OFFSET) (RIVER_START_Y + 40) 
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+
+/* midpoint 2.5 */
+create_land {
+	zone 10
+	if RIVER_AXIS_X	land_position 37.5 50
+	elseif RIVER_AXIS_Y	land_position 50 37.5
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}	
+
+/* bend 3 */
+create_land {
+	zone 11
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 35) (RIVER_CURVE + CURVE_3_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 35) (100 - RIVER_CURVE + CURVE_3_OFFSET)
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (RIVER_CURVE + CURVE_3_OFFSET) (RIVER_START_Y + 35)
+		elseif RIGHT_FIRST	land_position (100 - RIVER_CURVE + CURVE_3_OFFSET) (RIVER_START_Y + 35)
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+create_land {
+	zone 12
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 50) (RIVER_MAX - 5 + CURVE_3_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 50) (100 - RIVER_MAX + 5 + CURVE_3_OFFSET)
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (RIVER_MAX - 5 + CURVE_3_OFFSET) (RIVER_START_Y + 50) 
+		elseif RIGHT_FIRST	land_position (100 - RIVER_MAX + 5 + CURVE_3_OFFSET) (RIVER_START_Y + 50)
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+create_land {
+	zone 13
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 65) (RIVER_CURVE + CURVE_3_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 65) (100 - RIVER_CURVE + CURVE_3_OFFSET) 
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (RIVER_CURVE + CURVE_3_OFFSET) (RIVER_START_Y + 65) 
+		elseif RIGHT_FIRST	land_position (100 - RIVER_CURVE + CURVE_3_OFFSET) (RIVER_START_Y + 65) 
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+
+/* midpoint 3.5 */
+create_land {
+	zone 14
+	if RIVER_AXIS_X	land_position 62.5 50
+	elseif RIVER_AXIS_Y	land_position 50 62.5
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}	
+
+/* bend 4 */
+create_land {
+	zone 15
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 60) (100 - RIVER_CURVE + CURVE_4_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 60) (RIVER_CURVE + CURVE_4_OFFSET)
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (100 - RIVER_CURVE + CURVE_4_OFFSET) (RIVER_START_Y + 60)
+		elseif RIGHT_FIRST	land_position (RIVER_CURVE + CURVE_4_OFFSET) (RIVER_START_Y + 60)
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+create_land {
+	zone 16
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 70) (100 - RIVER_MAX + CURVE_4_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 70) (RIVER_MAX + CURVE_4_OFFSET)
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (100 - RIVER_MAX + CURVE_4_OFFSET) (RIVER_START_Y + 70) 
+		elseif RIGHT_FIRST	land_position (RIVER_MAX + CURVE_4_OFFSET) (RIVER_START_Y + 70)
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+create_land {
+	zone 17
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 80) (100 - RIVER_CURVE + CURVE_4_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 80) (RIVER_CURVE + CURVE_4_OFFSET) 
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (100 - RIVER_CURVE + CURVE_4_OFFSET) (RIVER_START_Y + 80) 
+		elseif RIGHT_FIRST	land_position (RIVER_CURVE + CURVE_4_OFFSET) (RIVER_START_Y + 80) 
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+
+/* midpoint 4.5 */
+create_land {
+	zone 18
+	if RIVER_AXIS_X	land_position 77.5 50
+	elseif RIVER_AXIS_Y	land_position 50 77.5
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}	
+
+/* bend 5 */
+create_land {
+	zone 19
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 75) (RIVER_CURVE + CURVE_5_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 75) (100 - RIVER_CURVE + CURVE_5_OFFSET)
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (RIVER_CURVE + CURVE_5_OFFSET) (RIVER_START_Y + 75)
+		elseif RIGHT_FIRST	land_position (100 - RIVER_CURVE + CURVE_5_OFFSET) (RIVER_START_Y + 75)
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+create_land {
+	zone 20
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 85) (RIVER_MAX + CURVE_5_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 85) (100 - RIVER_MAX + CURVE_5_OFFSET)
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (RIVER_MAX + CURVE_5_OFFSET) (RIVER_START_Y + 85) 
+		elseif RIGHT_FIRST	land_position (100 - RIVER_MAX + CURVE_5_OFFSET) (RIVER_START_Y + 85)
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+create_land {
+	zone 21
+	if RIVER_AXIS_X
+		if LEFT_FIRST	land_position (RIVER_START_X + 95) (RIVER_CURVE + CURVE_5_OFFSET)
+		elseif RIGHT_FIRST	land_position (RIVER_START_X + 95) (100 - RIVER_CURVE + CURVE_5_OFFSET)
+		endif
+	elseif RIVER_AXIS_Y
+		if LEFT_FIRST	land_position (RIVER_CURVE + CURVE_5_OFFSET) (RIVER_START_Y + 95) 
+		elseif RIGHT_FIRST	land_position (100 - RIVER_CURVE + CURVE_5_OFFSET) (RIVER_START_Y + 95) 
+		endif	
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+
+/* end river */
+create_land {
+	zone 22
+	if RIVER_AXIS_X	land_position (RIVER_END_X - 10) RIVER_END_Y
+	elseif RIVER_AXIS_Y	land_position RIVER_END_X (RIVER_END_Y - 10)
+	endif
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+
+create_land {
+	zone 23
+	land_position RIVER_END_X RIVER_END_Y
+	terrain_type RIVER_TERRAIN
+	set_circular_base base_size RIVER_WIDTH
+	number_of_tiles 0
+}
+
+/* hills */
+#const HILL_SPACING (LENGTH / 7)
+#const HILL_BASE 2
+#const HILL_SIZE 0.25
+create_land { zone 51 min_placement_distance HILL_SPACING terrain_type HILL base_elevation 1 base_size HILL_BASE land_percent HILL_SIZE generate_mode 1 }
+create_land { zone 51 min_placement_distance HILL_SPACING terrain_type HILL base_elevation 1 base_size HILL_BASE land_percent HILL_SIZE generate_mode 1 }
+create_land { zone 51 min_placement_distance HILL_SPACING terrain_type HILL base_elevation 1 base_size HILL_BASE land_percent HILL_SIZE generate_mode 1 }
+create_land { zone 51 min_placement_distance HILL_SPACING terrain_type HILL base_elevation 1 base_size HILL_BASE land_percent HILL_SIZE generate_mode 1 }
+create_land { zone 51 min_placement_distance HILL_SPACING terrain_type HILL base_elevation 1 base_size HILL_BASE land_percent HILL_SIZE generate_mode 1 }
+create_land { zone 51 min_placement_distance HILL_SPACING terrain_type HILL base_elevation 1 base_size HILL_BASE land_percent HILL_SIZE generate_mode 1 }
+if HUGE_OR_LARGER
+create_land { zone 51 min_placement_distance HILL_SPACING terrain_type HILL base_elevation 1 base_size HILL_BASE land_percent HILL_SIZE generate_mode 1 }
+create_land { zone 51 min_placement_distance HILL_SPACING terrain_type HILL base_elevation 1 base_size HILL_BASE land_percent HILL_SIZE generate_mode 1 }
+create_land { zone 51 min_placement_distance HILL_SPACING terrain_type HILL base_elevation 1 base_size HILL_BASE land_percent HILL_SIZE generate_mode 1 }
+create_land { zone 51 min_placement_distance HILL_SPACING terrain_type HILL base_elevation 1 base_size HILL_BASE land_percent HILL_SIZE generate_mode 1 }
+create_land { zone 51 min_placement_distance HILL_SPACING terrain_type HILL base_elevation 1 base_size HILL_BASE land_percent HILL_SIZE generate_mode 1 }
+create_land { zone 51 min_placement_distance HILL_SPACING terrain_type HILL base_elevation 1 base_size HILL_BASE land_percent HILL_SIZE generate_mode 1 }
+endif
+/* forced center hill */
+create_land { zone 51 min_placement_distance 1000 terrain_type HILL base_elevation 1 base_size HILL_BASE land_percent HILL_SIZE generate_mode 1 }
+
+
+
+
+/* =================================================================================================== */
+<ELEVATION_GENERATION> 
+
+create_elevation 1 {
+	base_terrain MAP_BASE_TERRAIN
+	number_of_clumps (LENGTH / 2)
+	number_of_tiles (LENGTH * 1.5)
+	enable_balanced_elevation
+}
+	
+
+/* =================================================================================================== */
+<TERRAIN_GENERATION>
+
+color_correction CC_TYPE
+
+/* no water on elevation */
+create_terrain HILL_EDGE { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 height_limits 0 0 }
+create_terrain HILL_EDGE { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 height_limits 0 0 }
+create_terrain HILL_EDGE { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 height_limits 0 0 }
+create_terrain HILL_EDGE { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 height_limits 0 0 }
+create_terrain HILL_EDGE { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 height_limits 0 0 }
+
+create_terrain HILL { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+create_terrain HILL { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+create_terrain HILL { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+create_terrain HILL { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+create_terrain HILL { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+
+create_terrain MAP_BASE_TERRAIN { base_terrain HILL_EDGE land_percent 100 number_of_clumps 9320 spacing_to_specific_terrain HILL 1 }
+create_terrain MAP_BASE_TERRAIN { base_terrain HILL_EDGE land_percent 100 number_of_clumps 9320 spacing_to_specific_terrain HILL 1 }
+create_terrain MAP_BASE_TERRAIN { base_terrain HILL_EDGE land_percent 100 number_of_clumps 9320 spacing_to_specific_terrain HILL 1 }
+create_terrain MAP_BASE_TERRAIN { base_terrain HILL_EDGE land_percent 100 number_of_clumps 9320 spacing_to_specific_terrain HILL 1 }
+create_terrain MAP_BASE_TERRAIN { base_terrain HILL_EDGE land_percent 100 number_of_clumps 9320 spacing_to_specific_terrain HILL 1 }
+
+create_terrain MAP_BASE_TERRAIN { base_terrain HILL_EDGE land_percent 100 number_of_clumps 9320 terrain_mask 1 }
+create_terrain MAP_BASE_TERRAIN { base_terrain HILL_EDGE land_percent 100 number_of_clumps 9320 terrain_mask 1 }
+create_terrain MAP_BASE_TERRAIN { base_terrain HILL_EDGE land_percent 100 number_of_clumps 9320 terrain_mask 1 }
+create_terrain MAP_BASE_TERRAIN { base_terrain HILL_EDGE land_percent 100 number_of_clumps 9320 terrain_mask 1 }
+create_terrain MAP_BASE_TERRAIN { base_terrain HILL_EDGE land_percent 100 number_of_clumps 9320 terrain_mask 1 }
+
+create_terrain PLACEHOLDER { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 height_limits 0 0 spacing_to_specific_terrain HILL 2 }
+create_terrain PLACEHOLDER { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 height_limits 0 0 spacing_to_specific_terrain HILL 2 }
+create_terrain PLACEHOLDER { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 height_limits 0 0 spacing_to_specific_terrain HILL 2 }
+create_terrain PLACEHOLDER { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 height_limits 0 0 spacing_to_specific_terrain HILL 2 }
+create_terrain PLACEHOLDER { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 height_limits 0 0 spacing_to_specific_terrain HILL 2 }
+
+create_terrain HILL { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+create_terrain HILL { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+create_terrain HILL { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+create_terrain HILL { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+create_terrain HILL { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 number_of_clumps 9320 }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 number_of_clumps 9320 }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 number_of_clumps 9320 }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 number_of_clumps 9320 }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 number_of_clumps 9320 }
+
+
+create_terrain OXBOW_HILL { base_terrain OXBOW_WATER land_percent 100 number_of_clumps 9320 } 
+create_terrain OXBOW_HILL { base_terrain OXBOW_WATER land_percent 100 number_of_clumps 9320 } 
+create_terrain OXBOW_HILL { base_terrain OXBOW_WATER land_percent 100 number_of_clumps 9320 } 
+create_terrain OXBOW_HILL { base_terrain OXBOW_WATER land_percent 100 number_of_clumps 9320 } 
+create_terrain OXBOW_HILL { base_terrain OXBOW_WATER land_percent 100 number_of_clumps 9320 } 
+
+create_terrain OXBOW_WATER { base_terrain OXBOW_HILL land_percent 100 number_of_clumps 9320 spacing_to_specific_terrain HILL 1 height_limits 0 0 }
+create_terrain OXBOW_WATER { base_terrain OXBOW_HILL land_percent 100 number_of_clumps 9320 spacing_to_specific_terrain HILL 1 height_limits 0 0 }
+create_terrain OXBOW_WATER { base_terrain OXBOW_HILL land_percent 100 number_of_clumps 9320 spacing_to_specific_terrain HILL 1 height_limits 0 0 }
+create_terrain OXBOW_WATER { base_terrain OXBOW_HILL land_percent 100 number_of_clumps 9320 spacing_to_specific_terrain HILL 1 height_limits 0 0 }
+create_terrain OXBOW_WATER { base_terrain OXBOW_HILL land_percent 100 number_of_clumps 9320 spacing_to_specific_terrain HILL 1 height_limits 0 0 }
+
+
+#define CHECKERING
+if CHECKERING
+create_terrain DIRT_MUD { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 }
+create_terrain DIRT_MUD { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 }
+create_terrain DIRT_MUD { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 }
+create_terrain DIRT_MUD { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 }
+create_terrain DIRT_MUD { base_terrain MAP_BASE_TERRAIN land_percent 100 number_of_clumps 9320 }
+
+#const MUD_WIDTH 1
+
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+create_terrain PLACEHOLDER { base_terrain DIRT_MUD land_percent 1 spacing_to_specific_terrain MAP_BASE_TERRAIN MUD_WIDTH }
+create_terrain MAP_BASE_TERRAIN { base_terrain PLACEHOLDER land_percent 100 }
+
+
+
+endif
+
+create_terrain FOREST_A {
+	base_terrain MAP_BASE_TERRAIN
+	land_percent 15
+	number_of_clumps 30
+	set_scale_by_groups
+	set_avoid_player_start_areas
+}
+create_terrain FOREST_B {
+	base_terrain FOREST_A
+	land_percent 12
+	number_of_clumps 120
+	set_scale_by_groups
+}
+create_terrain FOREST_C {
+	base_terrain FOREST_B
+	land_percent 6
+	number_of_clumps 120
+	set_scale_by_groups
+}
+
+/* terrain mixing */
+create_terrain MASK_A {
+	base_terrain MAP_BASE_TERRAIN
+	land_percent 9
+	number_of_clumps 10
+	set_scale_by_groups
+	terrain_mask 1
+}
+create_terrain MASK_B {
+	base_terrain MAP_BASE_TERRAIN
+	land_percent 9
+	number_of_clumps 10
+	set_scale_by_groups
+	terrain_mask 1
+}
+create_terrain MASK_C {
+	base_terrain MAP_BASE_TERRAIN
+	land_percent 9
+	number_of_clumps 10
+	set_scale_by_groups
+	terrain_mask 1
+}
+create_terrain MASK_D {
+	base_terrain MAP_BASE_TERRAIN
+	land_percent 9
+	number_of_clumps 10
+	set_scale_by_groups
+	terrain_mask 1
+}
+
+
+create_terrain MAP_BASE_TERRAIN { base_terrain DIRT_MUD land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+create_terrain MAP_BASE_TERRAIN { base_terrain DIRT_MUD land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+create_terrain MAP_BASE_TERRAIN { base_terrain DIRT_MUD land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+create_terrain MAP_BASE_TERRAIN { base_terrain DIRT_MUD land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+create_terrain MAP_BASE_TERRAIN { base_terrain DIRT_MUD land_percent 100 number_of_clumps 9320 terrain_mask 2 }
+
+
+/* =================================================================================================== */
+<CONNECTION_GENERATION>
+
+accumulate_connections
+
+if WINTER	#const RIVER_CON_WIDTH 2
+else	#const RIVER_CON_WIDTH 2
+endif
+create_connect_land_zones 1 2 {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 3 2 {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 3 4 {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 4 5 {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 6 5 {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 6 7 {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 7 8 {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 8 9 {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 10 9 {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 10 11 {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 11 12 {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 12 13 {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 14 13  {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 14 15  {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 15 16  {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 16 17  {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 18 17  {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 18 19  {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 19 20  {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 20 21  {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 22 21  {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+create_connect_land_zones 22 23  {
+	replace_terrain MAP_BASE_TERRAIN RIVER_TERRAIN
+	replace_terrain FOREST_A CROSSING
+	replace_terrain FOREST_B CROSSING
+	replace_terrain FOREST_C CROSSING
+	replace_terrain BEACH CROSSING
+	replace_terrain ICYSHORE CROSSING
+	terrain_cost BEACH 999
+	terrain_cost ICYSHORE 999
+	terrain_cost RIVER_TERRAIN 999
+	terrain_cost HILL 0
+	terrain_size MAP_BASE_TERRAIN RIVER_CON_WIDTH 2
+}
+
+if SPRING
+else
+create_connect_land_zones 1 23 {
+	replace_terrain RIVER_TERRAIN DEEP_RIVER
+	replace_terrain CROSSING DEEP_RIVER
+	terrain_cost MAP_BASE_TERRAIN 0
+	terrain_cost HILL 0
+	terrain_cost FOREST_A 0
+	terrain_cost FOREST_B 0
+	terrain_cost FOREST_C 0
+}
+endif
+
+if WINTER
+else
+create_connect_land_zones 50 51 {
+	replace_terrain RIVER_TERRAIN CROSSING
+}
+endif
+
+
+
+/* =================================================================================================== */
+<OBJECTS_GENERATION>
+
+
+
+create_object REED_TREE {
+	second_object WILLOW_TREE
+	number_of_objects 9320
+	set_scaling_to_map_size
+	place_on_forest_zone
+	terrain_to_place_on BEACH
+	temp_min_distance_group_placement 1
+}
+
+
+create_object REED_TREE {
+	number_of_objects 9320
+	set_scaling_to_map_size
+	place_on_forest_zone
+	terrain_to_place_on BEACH
+}
+create_object REED_TREE {
+	number_of_objects 9320
+	set_scaling_to_map_size
+	place_on_forest_zone
+	terrain_to_place_on ICYSHORE
+}
+
+create_object ONGRID_PLACEHOLDER {
+	second_object REED_TREE
+	number_of_objects 9320
+	set_scaling_to_map_size
+	place_on_forest_zone
+	terrain_to_place_on ICE
+}
+create_object ONGRID_PLACEHOLDER {
+	second_object REED_TREE
+	number_of_objects 9320
+	set_scaling_to_map_size
+	place_on_forest_zone
+	terrain_to_place_on ICE_SOFT
+}
+
+/* change beaches */
+create_object BUILDING {
+	number_of_objects 9320
+	set_scaling_to_map_size
+	terrain_to_place_on BEACH
+}
+
+if WINTER
+create_object DLC_AFRICANBUSH_2 {
+	number_of_objects 9320
+	set_scaling_to_map_size
+	place_on_forest_zone
+}
+else
+create_object DLC_AFRICANBUSH {
+	number_of_objects 9320
+	set_scaling_to_map_size
+	place_on_forest_zone
+}
+endif
+
+create_object_group LARGE_HUNT {
+	add_object ELK 50
+	add_object BOAR 50
+}
+
+create_object_group HARE_MIX {
+	add_object HARE_A 50
+	add_object HARE_B 50
+}
+
+if WINTER #const CHICKEN_MIX WILD_CHICKEN_B
+else
+create_object_group CHICKEN_MIX {
+	add_object WILD_CHICKEN_A 50
+	add_object WILD_CHICKEN_C 50
+}
+endif
+
+create_object_group BIRD_MIX {
+	add_object DLC_STORK 20
+	add_object HAWK 20
+	add_object FALCON 20
+	add_object DLC_VULTURE 20
+	add_object OWL 20
+}
+
+create_object KoL {
+	number_of_objects 1
+	min_distance_to_players (LENGTH / 3)
+	set_circular_placement
+	terrain_to_place_on HILL
+	actor_area 1297
+	actor_area_radius 2
+}
+create_object ENTOURAGE {
+	number_of_objects 3
+	actor_area_to_place_in 1297
+	min_distance_group_placement 1
+}
+
+
+create_object POLISH_HORSE {
+	set_place_for_every_player
+	set_circular_placement enable_tile_shuffling
+	find_closest
+}
+
+if REGICIDE
+create_object KING {
+	set_place_for_every_player
+	require_path
+	set_circular_placement enable_tile_shuffling
+	find_closest
+}
+endif
+
+#const AA_VILLAGER 1
+#const AA_VILLAGER_RADIUS 33
+
+#const AA_RES 2
+#const AA_RES_RADIUS 9
+
+#const AA_HUNT 3
+#const AA_HUNT_RADIUS 7
+
+
+
+create_object VILLAGER {
+	set_place_for_every_player
+	require_path
+	set_circular_placement enable_tile_shuffling
+	min_distance_to_players 30
+	avoid_forest_zone 2
+	temp_min_distance_group_placement AA_VILLAGER_RADIUS
+	actor_area AA_VILLAGER
+	actor_area_radius AA_VILLAGER_RADIUS
+	avoid_actor_area AA_VILLAGER
+	min_distance_to_map_edge 10
+	min_distance_group_placement 2
+}
+
+create_object RELIC {
+	if MEDIUM_OR_SMALLER	number_of_objects 5
+	elseif HUGE_OR_LARGER	number_of_objects (LENGTH / 20)
+	else	number_of_objects (PLAYER_COUNT)
+	endif
+	avoid_forest_zone 2
+	min_distance_group_placement 2
+	temp_min_distance_group_placement (LENGTH / 10 + 33)
+	min_distance_to_map_edge 5
+}
+
+create_object ONGRID_PLACEHOLDER {
+	second_object SHORE_FISH
+	terrain_to_place_on MUDDY_SHALLOW
+	number_of_groups 9320
+	set_scaling_to_map_size
+	set_gaia_object_only
+	min_distance_group_placement 1
+	temp_min_distance_group_placement 8
+}
+
+create_object FORAGE {
+	number_of_objects 7
+	set_tight_grouping
+	avoid_forest_zone 2
+	min_distance_group_placement 3
+	temp_min_distance_group_placement 28
+	number_of_groups 9320
+	set_scaling_to_map_size
+	actor_area AA_RES
+	actor_area_radius AA_RES_RADIUS
+	min_distance_to_map_edge 5
+}
+
+create_object GOLD {
+	number_of_objects 6
+	set_tight_grouping
+	avoid_forest_zone 2
+	min_distance_group_placement 3
+	temp_min_distance_group_placement 26
+	number_of_groups 9320
+	set_scaling_to_map_size
+	actor_area AA_RES
+	actor_area_radius AA_RES_RADIUS
+	avoid_actor_area AA_RES
+	min_distance_to_map_edge 10
+}
+
+create_object STONE {
+	number_of_objects 6
+	set_tight_grouping
+	avoid_forest_zone 2
+	min_distance_group_placement 3
+	temp_min_distance_group_placement 30
+	number_of_groups 9320
+	set_scaling_to_map_size
+	actor_area AA_RES
+	actor_area_radius AA_RES_RADIUS
+	avoid_actor_area AA_RES
+	min_distance_to_map_edge 10
+}
+
+create_object LARGE_HUNT {
+	avoid_forest_zone 1
+	min_distance_group_placement 2
+	temp_min_distance_group_placement 23
+	number_of_groups 9320
+	set_scaling_to_map_size
+	actor_area AA_HUNT
+	actor_area_radius AA_HUNT_RADIUS
+	avoid_actor_area AA_HUNT
+}
+
+create_object DEER {
+	number_of_objects rnd(1,3)
+	set_loose_grouping
+	avoid_forest_zone 1
+	min_distance_group_placement 2
+	temp_min_distance_group_placement 27
+	number_of_groups 9320
+	set_scaling_to_map_size
+	actor_area AA_HUNT
+	actor_area_radius AA_HUNT_RADIUS
+	avoid_actor_area AA_HUNT
+}
+
+create_object HARE_MIX {
+	number_of_objects rnd(1,5)
+	set_loose_grouping
+	avoid_forest_zone 1
+	min_distance_group_placement 2
+	temp_min_distance_group_placement 30
+	number_of_groups 9320
+	set_scaling_to_map_size
+	actor_area AA_HUNT
+	actor_area_radius AA_HUNT_RADIUS
+	avoid_actor_area AA_HUNT
+}
+
+create_object CHICKEN_MIX {
+	number_of_objects rnd(1,5)
+	set_loose_grouping
+	avoid_forest_zone 1
+	min_distance_group_placement 2
+	temp_min_distance_group_placement 30
+	number_of_groups 9320
+	set_scaling_to_map_size
+	actor_area AA_HUNT
+	actor_area_radius AA_HUNT_RADIUS
+	avoid_actor_area AA_HUNT
+}
+
+create_object RED_FOX {
+	number_of_objects rnd(1,2)
+	set_loose_grouping
+	avoid_forest_zone 1
+	min_distance_group_placement 2
+	temp_min_distance_group_placement 30
+	number_of_groups 9320
+	set_scaling_to_map_size
+}
+
+create_object DLC_WATERBUFFALO {
+	avoid_forest_zone 1
+	min_distance_group_placement 2
+	temp_min_distance_group_placement 22
+	set_circular_placement
+	min_distance_to_players 25
+	number_of_groups 9320
+	set_scaling_to_map_size
+}
+create_object DLC_WATERBUFFALO {
+	avoid_forest_zone 1
+	min_distance_group_placement 2
+	temp_min_distance_group_placement 22
+	set_circular_placement
+	min_distance_to_players 25
+	number_of_groups 9320
+	set_scaling_to_map_size
+}
+
+create_object STRAGGLER_A {
+	number_of_groups 15
+	set_scaling_to_map_size
+	set_gaia_object_only
+	min_distance_group_placement 1
+	avoid_forest_zone 1
+	temp_min_distance_group_placement 7
+}
+create_object STRAGGLER_B {
+	number_of_groups 15
+	set_scaling_to_map_size
+	set_gaia_object_only
+	min_distance_group_placement 1
+	avoid_forest_zone 1
+	temp_min_distance_group_placement 7
+}
+
+create_object BIRD_MIX {
+	number_of_objects 6
+	set_scaling_to_map_size
+}
+
+create_object STORMY_DOG {
+	number_of_objects 4
+	set_scaling_to_map_size
+	set_avoid_player_start_areas 45
+	set_circular_placement
+}

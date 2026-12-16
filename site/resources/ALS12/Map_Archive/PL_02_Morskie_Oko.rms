@@ -1,0 +1,2609 @@
+/* PL_02_Morskie_Oko */
+/* A Random Map Script by TechChariot */
+/* 2025-11-03 */
+/* Licensed for Exclusive Competitive Use in Alchemy League Season 12 */
+/* Component Specification: https://alchemy-aoe-community.github.io/RedirectLatest.html?file=CHEM-CSRM-PL-02 */
+
+<PLAYER_SETUP>
+#const L 32 /* Defining Land Creation Command */
+behavior_version 1
+random_placement
+
+/* Declaring Player Terrains */
+#const PT1 6
+#const PT2 6
+#const PT3 6
+#const PT4 6
+#const PT5 6
+#const PT6 6
+#const PT7 6
+#const PT8 6
+
+/* Placeholder Definitions (No Seasonal Dependence) */
+#const WPH1 97
+#const WPH2 98
+#const WNB  15
+#const PHT1 33
+#const PHT2 34
+#const PHT3 38
+#const PHT4 39
+#const PHT5 43
+#const PHT6 44
+#const PHT7 61
+#const PHT8 62
+#const PHT9 103
+#const PHT10 47
+
+/* Non-Seasonal Terrains */
+#const WATER_BRIDGE 28
+#const CLIFF_MASK 40
+
+/* Central Lake Randomizations */
+if MAPSIZE_TINY
+#const EL rnd(126,137)
+elseif MAPSIZE_SMALL
+#const EL rnd(151,164)
+elseif MAPSIZE_MEDIUM
+#const EL rnd(176,192)
+elseif MAPSIZE_NORMAL
+#const EL rnd(210,228)
+elseif MAPSIZE_LARGE
+#const EL rnd(231,251)
+elseif MAPSIZE_HUGE
+#const EL rnd(252,274)
+endif
+
+override_map_size EL
+
+#const TA (EL * EL)
+
+if MAPSIZE_TINY
+#const RA 14400
+elseif MAPSIZE_SMALL
+#const RA 20736
+elseif MAPSIZE_MEDIUM
+#const RA 28224
+elseif MAPSIZE_NORMAL
+#const RA 40000
+elseif MAPSIZE_LARGE
+#const RA 48400
+elseif MAPSIZE_HUGE
+#const RA 57600
+endif
+
+#const LA (TA - RA)
+#const LAOP (LA / 3.1415927) 
+#const R_GUESS1 (EL / 2)
+
+#const R_GUESS2 (LAOP / R_GUESS1 + R_GUESS1 / 2)
+#const R_GUESS3 (LAOP / R_GUESS2 + R_GUESS2 / 2)
+#const R_GUESS4 (LAOP / R_GUESS3 + R_GUESS3 / 2)
+#const R_GUESS5 (LAOP / R_GUESS4 + R_GUESS4 / 2)
+#const R_GUESS6 (LAOP / R_GUESS5 + R_GUESS5 / 2)
+#const R_GUESS7 (LAOP / R_GUESS6 + R_GUESS6 / 2)
+#const R_GUESS8 (LAOP / R_GUESS7 + R_GUESS7 / 2)
+#const R_GUESS9 (LAOP / R_GUESS8 + R_GUESS8 / 2)
+
+#const LRT (LAOP / R_GUESS9)
+#const LRP (100 * LRT / EL)
+
+/* Forest Configuration */
+#const FOREST_BASE 18
+effect_amount GAIA_SET_ATTRIBUTE BAMBOO_TREE ATTR_TERRAIN_ID 19
+#const FOREST_PEAK 10
+effect_amount SET_ATTRIBUTE FOREST_TREE ATTR_TERRAIN_ID 9
+
+/* Seasonal Configurations */
+start_random
+	percent_chance 25 #define WINTER_SEASON
+	percent_chance 25 #define SPRING_SEASON
+	percent_chance 25 #define SUMMER_SEASON
+	percent_chance 25 #define FALL_SEASON
+end_random
+
+if WINTER_SEASON
+	/* Terrains */
+	#const LAND_BASE 74
+	#const MASK1 124
+	#const MASK2 32
+	#const MASK3 35
+	#const PEAK_MASK 74
+	#const DRY_BEACH_OUTER 70
+	#const DRY_BEACH_INNER 35
+	
+	/* Trees */
+	#const FOREST_TREE0 2732
+	#const FOREST_TREE1 2732
+	#const FOREST_TREE2 413
+	#const FOREST_TREE3 413
+	#const FOREST_TREE4 1054
+	#const FOREST_TREE6 1250
+	#const FOREST_TREE7 1250
+
+	#const HIGH_TREE0 1054  
+	#const HIGH_TREE1 1054
+	#const HIGH_TREE2 413
+	#const HIGH_TREE3 413
+
+	#const BUSH_ONE   1054
+	#const BUSH_TWO   1054
+	#const BUSH_THREE 1054
+
+	/* Ridge Object Definitions */
+	#const MOUNTAIN_ONE   1045
+	#const MOUNTAIN_TWO   1046
+	#const MOUNTAIN_THREE 1047
+	#const MOUNTAIN_FOUR  1045
+	#const MOUNTAIN_FIVE  1046
+	#const MOUNTAIN_SIX   1047
+	#const RIDGE_SEC1     2734
+	#const RIDGE_SEC1     2734
+
+	/* Beach Objects */
+	#const BEACH_EC1 728
+	#const BEACH_EC2 728
+
+	/* Rock Eye Candy */
+	#const REC1 728
+	#const REC2 728
+	#const REC3 2734
+	#const REC4 2734
+	
+	/* Plant Eye Candy */
+	#const PEC1 728
+	#const PEC2 728
+	#const PEC3 1365
+	#const PEC4 1365
+	#const PEC5 647
+	#const PEC6 647
+	#const PEC7 647
+	#const PEC8 647
+	#const PEC9  647
+	#const PEC10 647
+	#const PEC11 728
+	#const PEC12 728
+
+  	/* Mill/Folwark Construction on Ice for Fishing */
+  	effect_amount SET_ATTRIBUTE MILL ATTR_TERRAIN_ID 0
+	effect_amount SET_ATTRIBUTE MILL_F ATTR_TERRAIN_ID 0
+	effect_amount SET_ATTRIBUTE MILL_C ATTR_TERRAIN_ID 0
+	effect_amount SET_ATTRIBUTE MILL_I ATTR_TERRAIN_ID 0
+	effect_amount SET_ATTRIBUTE FOLWARK ATTR_TERRAIN_ID 0
+	effect_amount SET_ATTRIBUTE FOLWARK_F ATTR_TERRAIN_ID 0
+	effect_amount SET_ATTRIBUTE FOLWARK_C ATTR_TERRAIN_ID 0
+
+elseif SPRING_SEASON
+	/* Terrains */
+	#const LAND_BASE 100
+	#const MASK1 76
+	#const MASK2 73
+	#const MASK3 rnd(122,123)
+	#const PEAK_MASK 73
+	#const DRY_BEACH_OUTER 76
+	#const DRY_BEACH_INNER 81
+
+	/* Trees */
+	#const FOREST_TREE0 2731
+	#const FOREST_TREE1 2731
+	#const FOREST_TREE2 350
+	#const FOREST_TREE3 350
+	#const FOREST_TREE4 302
+	#const FOREST_TREE6 1717
+	#const FOREST_TREE7 1717
+
+	#const HIGH_TREE0 1053  
+	#const HIGH_TREE1 1053
+	#const HIGH_TREE2 350
+	#const HIGH_TREE3 350
+
+	/* Ridge Object Definitions */
+	#const MOUNTAIN_ONE   744
+	#const MOUNTAIN_TWO   745
+	#const MOUNTAIN_THREE 744
+	#const MOUNTAIN_FOUR  745
+	#const MOUNTAIN_FIVE  744
+	#const MOUNTAIN_SIX   745
+	#const RIDGE_SEC1     623
+	#const RIDGE_SEC1     1323
+
+	/* Beach Objects */
+	#const BEACH_EC1 389
+	#const BEACH_EC2 396
+
+	/* Rock Eye Candy */
+	#const REC1 728
+	#const REC2 728
+	#const REC3 2734
+	#const REC4 2734
+
+	/* Plant Eye Candy */
+	#const PEC1 818
+	#const PEC2 1353
+	#const PEC3 1360
+	#const PEC4 1362
+	#const PEC5 1364
+	#const PEC6 1366
+	#const PEC7 2743
+	#const PEC8 859
+	#const PEC9  301
+	#const PEC10 301
+	#const PEC11 1358
+	#const PEC12 1358
+
+	/* Mill/Folwark Construction on Ice for Fishing */
+	effect_amount SET_ATTRIBUTE MILL ATTR_TERRAIN_ID 0
+	effect_amount SET_ATTRIBUTE MILL_F ATTR_TERRAIN_ID 0
+	effect_amount SET_ATTRIBUTE MILL_C ATTR_TERRAIN_ID 0
+	effect_amount SET_ATTRIBUTE MILL_I ATTR_TERRAIN_ID 0
+	effect_amount SET_ATTRIBUTE FOLWARK ATTR_TERRAIN_ID 0
+	effect_amount SET_ATTRIBUTE FOLWARK_F ATTR_TERRAIN_ID 0
+	effect_amount SET_ATTRIBUTE FOLWARK_C ATTR_TERRAIN_ID 0
+
+elseif SUMMER_SEASON
+	/* Terrains */
+	#const LAND_BASE 100
+	#const MASK1 9
+	#const MASK2 5
+	#const MASK3 rnd(117,118)	
+	#const PEAK_MASK 70
+	#const DRY_BEACH_OUTER 6
+	#const DRY_BEACH_INNER 81
+
+	/* Trees */
+	#const FOREST_TREE0 2731
+	#const FOREST_TREE1 2731
+	#const FOREST_TREE2 350
+	#const FOREST_TREE3 350
+	#const FOREST_TREE4 302
+	#const FOREST_TREE6 1717
+	#const FOREST_TREE7 1717
+
+	#const HIGH_TREE0 1053  
+	#const HIGH_TREE1 1053
+	#const HIGH_TREE2 350
+	#const HIGH_TREE3 350
+
+	#const BUSH_ONE   302
+	#const BUSH_TWO   1053
+	#const BUSH_THREE 2733
+
+	/* Ridge Object Definitions */
+	#const MOUNTAIN_ONE   744
+	#const MOUNTAIN_TWO   745
+	#const MOUNTAIN_THREE 744
+	#const MOUNTAIN_FOUR  745
+	#const MOUNTAIN_FIVE  744
+	#const MOUNTAIN_SIX   745
+	#const RIDGE_SEC1     623
+	#const RIDGE_SEC1     1323
+
+	/* Beach Objects */
+	#const BEACH_EC1 389
+	#const BEACH_EC2 396
+
+	/* Rock Eye Candy */
+	#const REC1 389
+	#const REC2 396
+	#const REC3 623
+	#const REC4 1323
+
+	/* Plant Eye Candy */
+	#const PEC1 818
+	#const PEC2 1353
+	#const PEC3 1360
+	#const PEC4 1361
+	#const PEC5 1362
+	#const PEC6 1363
+	#const PEC7 1364
+	#const PEC8 2743
+	#const PEC9  301
+	#const PEC10 1033
+	#const PEC11 1358
+	#const PEC12 1359
+
+elseif FALL_SEASON
+	/* Terrains */
+	#const LAND_BASE 73
+	#const MASK1 100
+	#const MASK2 5
+	#const MASK3 9	
+	#const PEAK_MASK 74
+	#const DRY_BEACH_OUTER 70
+	#const DRY_BEACH_INNER 37
+
+	/* Trees */
+	#const FOREST_TREE0 2732
+	#const FOREST_TREE1 2732
+	#const FOREST_TREE2 413
+	#const FOREST_TREE3 413
+	#const FOREST_TREE4 1054
+	#const FOREST_TREE6 1250
+	#const FOREST_TREE7 1250
+
+	#const HIGH_TREE0 1054  
+	#const HIGH_TREE1 1054
+	#const HIGH_TREE2 413
+	#const HIGH_TREE3 413
+
+	#const BUSH_ONE   1054
+	#const BUSH_TWO   1054
+	#const BUSH_THREE 1054
+
+	/* Ridge Object Definitions */
+	#const MOUNTAIN_ONE   1045
+	#const MOUNTAIN_TWO   1046
+	#const MOUNTAIN_THREE 1047
+	#const MOUNTAIN_FOUR  1045
+	#const MOUNTAIN_FIVE  1046
+	#const MOUNTAIN_SIX   1047
+	#const RIDGE_SEC1     2734
+	#const RIDGE_SEC1     2734
+
+	/* Beach Objects */
+	#const BEACH_EC1 389
+	#const BEACH_EC2 396
+
+	/* Rock Eye Candy */
+	#const REC1 728
+	#const REC2 728
+	#const REC3 2734
+	#const REC4 2734
+
+	/* Plant Eye Candy */
+	#const PEC1 728
+	#const PEC2 1361
+	#const PEC3 1361
+	#const PEC4 1363
+	#const PEC5 1363
+	#const PEC6 1365
+	#const PEC7 1365
+	#const PEC8 647
+	#const PEC9  647
+	#const PEC10 1033
+	#const PEC11 647
+	#const PEC12 1359
+
+endif
+
+/* Reducing Radius of Mountains */
+effect_amount GAIA_SET_ATTRIBUTE MOUNTAIN_ONE ATTR_RADIUS_1 1
+effect_amount GAIA_SET_ATTRIBUTE MOUNTAIN_ONE ATTR_RADIUS_2 1
+effect_amount GAIA_SET_ATTRIBUTE MOUNTAIN_TWO ATTR_RADIUS_1 1
+effect_amount GAIA_SET_ATTRIBUTE MOUNTAIN_TWO ATTR_RADIUS_2 1
+effect_amount GAIA_SET_ATTRIBUTE MOUNTAIN_THREE ATTR_RADIUS_1 1
+effect_amount GAIA_SET_ATTRIBUTE MOUNTAIN_THREE ATTR_RADIUS_2 1
+effect_amount GAIA_SET_ATTRIBUTE MOUNTAIN_FOUR ATTR_RADIUS_1 1
+effect_amount GAIA_SET_ATTRIBUTE MOUNTAIN_FOUR ATTR_RADIUS_2 1
+effect_amount GAIA_SET_ATTRIBUTE MOUNTAIN_FIVE ATTR_RADIUS_1 1
+effect_amount GAIA_SET_ATTRIBUTE MOUNTAIN_FIVE ATTR_RADIUS_2 1
+effect_amount GAIA_SET_ATTRIBUTE MOUNTAIN_SIX ATTR_RADIUS_1 1
+effect_amount GAIA_SET_ATTRIBUTE MOUNTAIN_SIX ATTR_RADIUS_2 1
+/* Making Solid Eye-Candy Semi-Transparent */
+effect_amount GAIA_SET_ATTRIBUTE RIDGE_SEC1 ATTR_OCCLUSION_MODE 2
+effect_amount GAIA_SET_ATTRIBUTE RIDGE_SEC2 ATTR_OCCLUSION_MODE 2
+
+/* On Grid Placeholder */
+#const ON_GRID 278
+effect_amount GAIA_SET_ATTRIBUTE ON_GRID ATTR_STORAGE_VALUE 0
+
+/* Brown Bear Configuration */
+#const GRIZZLY_BEAR 810
+#const DEAD_BOAR 356
+effect_amount GAIA_SET_ATTRIBUTE DEAD_BOAR ATTR_STANDING_GRAPHIC 8239
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_ATTACK_GRAPHIC 8236
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_ATTACK2_GRAPHIC 9164
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_STANDING_GRAPHIC 8238
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_STANDING2_GRAPHIC 8238
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_DYING_GRAPHIC 8237
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_UNDEAD_GRAPHIC 8237
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_WALKING_GRAPHIC 8240
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_RUNNING_GRAPHIC 8241
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_NAME_ID 5713
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_ICON_ID 151
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_HERO_STATUS 64
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_LINE_OF_SIGHT 4
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_COMBAT_ABILITY 0
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_STORAGE_VALUE 510
+effect_percent GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_MOVE_SPEED 90
+effect_percent GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_REGENERATION_RATE 1500
+effect_percent GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_DAMAGE_REFLECTION 100
+effect_percent GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_RELOAD_TIME 200
+effect_amount GAIA_SET_ATTRIBUTE GRIZZLY_BEAR ATTR_HITPOINTS 28
+
+/* Polish Scout */
+#const PROTO_HUSSAR 1819
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_TRAITS 16
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_ATTACK_GRAPHIC 5962
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_STANDING_GRAPHIC 5965
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_STANDING2_GRAPHIC 5964
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_DYING_GRAPHIC 5963
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_WALKING_GRAPHIC 5967
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_RUNNING_GRAPHIC 5967
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_NAME_ID 405049
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_ICON_ID 384
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_DEAD_ID 1678
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_HERO_STATUS 64
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_REGENERATION_RATE 15
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_HITPOINTS 12
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_MOVE_SPEED 1
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_LINE_OF_SIGHT 8
+effect_amount SET_ATTRIBUTE PROTO_HUSSAR ATTR_RELOAD_TIME 4
+
+/* Antiquity Shipwrecks */
+#const ANTIQUITY_SHIPWRECK1 2353
+#const ANTIQUITY_SHIPWRECK2 2354
+#const ANTIQUITY_SHIPWRECK3 2355
+
+/* Making Shipwrecks Semi-Transparent */
+effect_amount GAIA_SET_ATTRIBUTE ANTIQUITY_SHIPWRECK1 ATTR_OCCLUSION_MODE 2
+effect_amount GAIA_SET_ATTRIBUTE ANTIQUITY_SHIPWRECK2 ATTR_OCCLUSION_MODE 2
+effect_amount GAIA_SET_ATTRIBUTE ANTIQUITY_SHIPWRECK3 ATTR_OCCLUSION_MODE 2
+
+/* Making Rocks Semi-Transparent */
+effect_amount GAIA_SET_ATTRIBUTE ANTIQUITY_REC1 ATTR_OCCLUSION_MODE 2
+effect_amount GAIA_SET_ATTRIBUTE ANTIQUITY_REC2 ATTR_OCCLUSION_MODE 2
+effect_amount GAIA_SET_ATTRIBUTE ANTIQUITY_REC3 ATTR_OCCLUSION_MODE 2
+effect_amount GAIA_SET_ATTRIBUTE ANTIQUITY_REC4 ATTR_OCCLUSION_MODE 2
+
+/* Fortified Church Minimap Mode */
+#const FORTIFIED_CHURCH 1806
+effect_amount GAIA_SET_ATTRIBUTE FORTIFIED_CHURCH ATTR_MINIMAP_MODE 0 
+
+/* Disabling Trade for Low Resources */
+if LOW_RESOURCES
+  #const TRADE_CART_ENABLER 161
+  #const TRADE_COG_ENABLER 180
+  #const TRADE_CARAVAN_ENABLER 48
+  #const HINDU_CARAVANSERAI_ENABLER 518
+  #const PERSIAN_CARAVANSERAI_ENABLER 552  
+  #const SILK_ROAD 499
+  effect_amount DISABLE_TECH TRADE_COG_ENABLER ATTR_DISABLE 180
+  effect_amount DISABLE_TECH TRADE_CART_ENABLER ATTR_DISABLE 161
+  effect_amount DISABLE_TECH TRADE_CARAVAN_ENABLER ATTR_DISABLE 48
+  effect_amount DISABLE_TECH HINDU_CARAVANSERAI_ENABLER ATTR_DISABLE 518
+  effect_amount DISABLE_TECH PERSIAN_CARAVANSERAI_ENABLER ATTR_DISABLE 552
+  effect_amount DISABLE_TECH SILK_ROAD ATTR_DISABLE 499    
+else
+endif
+
+/* Configuring Building Blocker */
+#const BLOCKER 1654
+effect_percent GAIA_SET_ATTRIBUTE BLOCKER ATTR_RADIUS_1 50
+effect_percent GAIA_SET_ATTRIBUTE BLOCKER ATTR_RADIUS_2 50
+effect_percent GAIA_MOD_RESOURCE AMOUNT_BUILDING_TRICKLE_WOOD  ATTR_SET 0
+effect_percent GAIA_MOD_RESOURCE AMOUNT_BUILDING_TRICKLE_FOOD  ATTR_SET 0
+effect_percent GAIA_MOD_RESOURCE AMOUNT_BUILDING_TRICKLE_GOLD  ATTR_SET 0
+effect_percent GAIA_MOD_RESOURCE AMOUNT_BUILDING_TRICKLE_STONE ATTR_SET 0
+
+<ELEVATION_GENERATION>
+/* Elevating Remainder of Map */
+create_elevation 7 
+{ 
+	base_terrain PHT1 
+	number_of_clumps 80 
+	set_scale_by_groups 
+	if TINY_MAP 
+		number_of_tiles 6000 
+	elseif SMALL_MAP 
+		number_of_tiles 8640 
+	elseif MEDIUM_MAP 
+		number_of_tiles 11760 
+	elseif LARGE_MAP 
+		number_of_tiles 16667 
+	elseif HUGE_MAP 
+		number_of_tiles 20167 
+	else 
+		number_of_tiles 24000 
+	endif 
+	enable_balanced_elevation
+}
+
+<TERRAIN_GENERATION>
+
+#define LAKE_BOUNDARY_CLEANUP
+if LAKE_BOUNDARY_CLEANUP
+  	/* High Placeholder Application */
+ 	create_terrain PHT10 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+ 	create_terrain PHT10 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+ 	create_terrain PHT10 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+ 	create_terrain PHT10 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+ 	create_terrain PHT10 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+ 	create_terrain PHT10 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+ 	create_terrain PHT10 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+ 	create_terrain PHT10 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+  	/* Absorbing Placeholder */
+ 	create_terrain PHT2 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 0 0 }
+ 	create_terrain PHT2 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 0 0 }
+ 	create_terrain PHT2 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 0 0 }
+ 	create_terrain PHT2 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 0 0 }
+ 	create_terrain PHT2 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 0 0 }
+ 	create_terrain PHT2 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 0 0 }
+ 	create_terrain PHT2 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 0 0 }
+ 	create_terrain PHT2 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 0 0 }
+ 	/* Reverting Placeholder */
+ 	create_terrain PHT1 { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+ 	create_terrain PHT1 { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+ 	create_terrain PHT1 { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+ 	create_terrain PHT1 { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+ 	create_terrain PHT1 { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+ 	create_terrain PHT1 { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+ 	create_terrain PHT1 { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+ 	create_terrain PHT1 { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+ 	/* Low Placeholder Application */
+ 	create_terrain PHT3 { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+ 	create_terrain PHT3 { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+ 	create_terrain PHT3 { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+ 	create_terrain PHT3 { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+ 	create_terrain PHT3 { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+ 	create_terrain PHT3 { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+ 	create_terrain PHT3 { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+ 	create_terrain PHT3 { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+	/* Placeholder Application (Cliffs) */
+	create_terrain PHT10 { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+ 	create_terrain PHT10 { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+ 	create_terrain PHT10 { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+ 	create_terrain PHT10 { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+ 	create_terrain PHT10 { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+ 	create_terrain PHT10 { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+ 	create_terrain PHT10 { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+ 	create_terrain PHT10 { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 }
+endif
+
+#define PLAYER_LANDS
+if PLAYER_LANDS
+	/* Flat Placeholder */
+	create_terrain PHT6 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 set_flat_terrain_only }
+	create_terrain PHT6 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 set_flat_terrain_only }
+	create_terrain PHT6 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 set_flat_terrain_only }
+	create_terrain PHT6 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 set_flat_terrain_only }
+	create_terrain PHT6 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 set_flat_terrain_only }
+	create_terrain PHT6 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 set_flat_terrain_only }
+	create_terrain PHT6 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 set_flat_terrain_only }
+	create_terrain PHT6 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 1 set_flat_terrain_only }
+	/* Cliff Placeholder */
+	create_terrain PHT8 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain PHT6 1 }
+	create_terrain PHT8 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain PHT6 1 }
+	create_terrain PHT8 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain PHT6 1 }
+	create_terrain PHT8 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain PHT6 1 }
+	create_terrain PHT8 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain PHT6 1 }
+	create_terrain PHT8 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain PHT6 1 }
+	create_terrain PHT8 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain PHT6 1 }
+	create_terrain PHT8 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain PHT6 1 }
+	/* Absorbing Remainder */
+	create_terrain PHT1 { base_terrain PHT6 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain PHT1 { base_terrain PHT6 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain PHT1 { base_terrain PHT6 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain PHT1 { base_terrain PHT6 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain PHT1 { base_terrain PHT6 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain PHT1 { base_terrain PHT6 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain PHT1 { base_terrain PHT6 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain PHT1 { base_terrain PHT6 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	/* Installing Caps 1 */
+	create_terrain PHT5 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	create_terrain PHT5 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	create_terrain PHT5 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	create_terrain PHT5 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	create_terrain PHT5 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	create_terrain PHT5 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	create_terrain PHT5 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	create_terrain PHT5 { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }  
+	/* Installing Caps 2 */
+	create_terrain PHT5 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	create_terrain PHT5 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	create_terrain PHT5 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	create_terrain PHT5 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	create_terrain PHT5 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	create_terrain PHT5 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	create_terrain PHT5 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	create_terrain PHT5 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 7 }
+	/* Installing Elevation Forest Placeholder */
+	create_terrain PHT4 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 4 7 }
+	create_terrain PHT4 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 4 7 }
+	create_terrain PHT4 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 4 7 }
+	create_terrain PHT4 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 4 7 }
+	create_terrain PHT4 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 4 7 }
+	create_terrain PHT4 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 4 7 }
+	create_terrain PHT4 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 4 7 }
+	create_terrain PHT4 { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 4 7 }
+	/* Installing Elevation "Passes" For Forests */
+	create_terrain PHT8 { base_terrain PHT4 land_percent 3 number_of_clumps 20 set_scale_by_groups spacing_to_specific_terrain PHT5 8 }
+endif
+
+#define DRY_LAYERING
+if DRY_LAYERING
+	/* Sloped Terrain Application */
+	create_terrain LAND_BASE { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain LAND_BASE { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain LAND_BASE { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain LAND_BASE { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain LAND_BASE { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain LAND_BASE { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain LAND_BASE { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain LAND_BASE { base_terrain PHT8 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	/* Cliff Mask Application */
+	create_terrain CLIFF_MASK { base_terrain LAND_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain CLIFF_MASK { base_terrain LAND_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain CLIFF_MASK { base_terrain LAND_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain CLIFF_MASK { base_terrain LAND_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain CLIFF_MASK { base_terrain LAND_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain CLIFF_MASK { base_terrain LAND_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain CLIFF_MASK { base_terrain LAND_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain CLIFF_MASK { base_terrain LAND_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	/* Flat Terrain Application */
+	create_terrain LAND_BASE { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain LAND_BASE { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain LAND_BASE { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain LAND_BASE { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain LAND_BASE { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain LAND_BASE { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain LAND_BASE { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain LAND_BASE { base_terrain PHT1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	/* Dry Beach */
+	create_terrain DRY_BEACH_OUTER { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain DRY_BEACH_OUTER { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain DRY_BEACH_OUTER { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain DRY_BEACH_OUTER { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain DRY_BEACH_OUTER { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain DRY_BEACH_OUTER { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain DRY_BEACH_OUTER { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain DRY_BEACH_OUTER { base_terrain PHT2 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	/* Dry Beach Masking */
+	create_terrain LAND_BASE { base_terrain DRY_BEACH_OUTER land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain LAND_BASE { base_terrain DRY_BEACH_OUTER land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain LAND_BASE { base_terrain DRY_BEACH_OUTER land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain LAND_BASE { base_terrain DRY_BEACH_OUTER land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain LAND_BASE { base_terrain DRY_BEACH_OUTER land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain LAND_BASE { base_terrain DRY_BEACH_OUTER land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain LAND_BASE { base_terrain DRY_BEACH_OUTER land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain LAND_BASE { base_terrain DRY_BEACH_OUTER land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	/* Non-Elevation Forests */
+	create_terrain FOREST_BASE { base_terrain LAND_BASE land_percent 10 number_of_clumps 40 set_scale_by_groups set_avoid_player_start_areas 20 spacing_to_specific_terrain PHT4 4 }
+	/* Masking Non-Elevation Forests */
+	create_terrain LAND_BASE { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain LAND_BASE { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain LAND_BASE { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain LAND_BASE { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain LAND_BASE { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain LAND_BASE { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain LAND_BASE { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain LAND_BASE { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	/* Elevation Forests 1 */
+	create_terrain FOREST_BASE { base_terrain PHT4 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain FOREST_BASE { base_terrain PHT4 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain FOREST_BASE { base_terrain PHT4 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain FOREST_BASE { base_terrain PHT4 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain FOREST_BASE { base_terrain PHT4 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain FOREST_BASE { base_terrain PHT4 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain FOREST_BASE { base_terrain PHT4 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain FOREST_BASE { base_terrain PHT4 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	/* Elevation Forests 1 */
+	create_terrain FOREST_BASE { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 6 }
+	create_terrain FOREST_BASE { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 6 }
+	create_terrain FOREST_BASE { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 6 }
+	create_terrain FOREST_BASE { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 6 }
+	create_terrain FOREST_BASE { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 6 }
+	create_terrain FOREST_BASE { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 6 }
+	create_terrain FOREST_BASE { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 6 }
+	create_terrain FOREST_BASE { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups height_limits 6 6 }
+	/* Peak Forests */
+	create_terrain FOREST_PEAK { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain FOREST_PEAK { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain FOREST_PEAK { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain FOREST_PEAK { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain FOREST_PEAK { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain FOREST_PEAK { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain FOREST_PEAK { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain FOREST_PEAK { base_terrain PHT5 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	/* Elevation Forest Mask 1 */
+	create_terrain PEAK_MASK { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain PEAK_MASK { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain PEAK_MASK { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain PEAK_MASK { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain PEAK_MASK { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain PEAK_MASK { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain PEAK_MASK { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain PEAK_MASK { base_terrain FOREST_BASE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	/* Elevation Forest Mask 2 */
+	create_terrain PEAK_MASK { base_terrain FOREST_PEAK land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain PEAK_MASK { base_terrain FOREST_PEAK land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain PEAK_MASK { base_terrain FOREST_PEAK land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain PEAK_MASK { base_terrain FOREST_PEAK land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain PEAK_MASK { base_terrain FOREST_PEAK land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain PEAK_MASK { base_terrain FOREST_PEAK land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain PEAK_MASK { base_terrain FOREST_PEAK land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	create_terrain PEAK_MASK { base_terrain FOREST_PEAK land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	/* Other Maskings */
+	create_terrain MASK1 { base_terrain LAND_BASE land_percent 10 number_of_clumps 320 set_scale_by_groups terrain_mask 1 }
+	create_terrain MASK2 { base_terrain LAND_BASE land_percent 10 number_of_clumps 320 set_scale_by_groups terrain_mask 1 }
+	create_terrain MASK3 { base_terrain LAND_BASE land_percent 10 number_of_clumps 320 set_scale_by_groups terrain_mask 1 }
+
+endif
+
+#define SEASONAL_LAKE
+if SEASONAL_LAKE
+
+	/* Inner Dry Beach */
+	create_terrain DRY_BEACH_INNER { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain DRY_BEACH_INNER { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain DRY_BEACH_INNER { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain DRY_BEACH_INNER { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain DRY_BEACH_INNER { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain DRY_BEACH_INNER { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain DRY_BEACH_INNER { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+	create_terrain DRY_BEACH_INNER { base_terrain PHT3 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+
+	if WINTER_SEASON
+		/* Ice */
+		create_terrain ICE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		create_terrain ICE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		create_terrain ICE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		create_terrain ICE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		create_terrain ICE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		create_terrain ICE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		create_terrain ICE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		create_terrain ICE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		/* Pockets of Fishing Water */
+		create_terrain WNB { base_terrain ICE number_of_tiles 1 number_of_clumps 32 set_scale_by_groups spacing_to_other_terrain_types 3 }
+		/* Masking */
+		create_terrain ICE { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+		create_terrain ICE { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+		create_terrain ICE { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+		create_terrain ICE { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+		create_terrain ICE { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+		create_terrain ICE { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+		create_terrain ICE { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+		create_terrain ICE { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+	else
+		/* Walkable Undockable Water */
+		create_terrain WATER_BRIDGE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		create_terrain WATER_BRIDGE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		create_terrain WATER_BRIDGE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		create_terrain WATER_BRIDGE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		create_terrain WATER_BRIDGE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		create_terrain WATER_BRIDGE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		create_terrain WATER_BRIDGE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+		create_terrain WATER_BRIDGE { base_terrain PHT10 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+
+		if FALL_SEASON
+			/* Transition Point Placeholder */
+			create_terrain ICYSHORE { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain DRY_BEACH_OUTER 4 }
+			create_terrain ICYSHORE { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain DRY_BEACH_OUTER 4 }
+			create_terrain ICYSHORE { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain DRY_BEACH_OUTER 4 }
+			create_terrain ICYSHORE { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain DRY_BEACH_OUTER 4 }
+			create_terrain ICYSHORE { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain DRY_BEACH_OUTER 4 }
+			create_terrain ICYSHORE { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain DRY_BEACH_OUTER 4 }
+			create_terrain ICYSHORE { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain DRY_BEACH_OUTER 4 }
+			create_terrain ICYSHORE { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_specific_terrain DRY_BEACH_OUTER 4 }
+			/* Solid Ice */
+			create_terrain ICE { base_terrain ICYSHORE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+			/* Ice Chunks */
+			create_terrain ICE { base_terrain ICYSHORE number_of_tiles 1 number_of_clumps 120 set_scale_by_groups spacing_to_other_terrain_types 1 }
+			/* Ice Mask */
+			create_terrain ICE { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+		
+		else
+			
+			/* Bridgewater Masking */
+			create_terrain DLC_NEWSHALLOW { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			create_terrain DLC_NEWSHALLOW { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			create_terrain DLC_NEWSHALLOW { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			create_terrain DLC_NEWSHALLOW { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			create_terrain DLC_NEWSHALLOW { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			create_terrain DLC_NEWSHALLOW { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			create_terrain DLC_NEWSHALLOW { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			create_terrain DLC_NEWSHALLOW { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			
+			/* Transition Point Placeholder */
+			create_terrain WPH1 { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+			create_terrain WPH1 { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+			create_terrain WPH1 { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+			create_terrain WPH1 { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+			create_terrain WPH1 { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+			create_terrain WPH1 { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+			create_terrain WPH1 { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+			create_terrain WPH1 { base_terrain WATER_BRIDGE land_percent 100 number_of_clumps 9320 set_scale_by_groups spacing_to_other_terrain_types 3 }
+
+			/* Middle Water */
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+
+			/* Middle Mask */
+			create_terrain DLC_NEWSHALLOW { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			create_terrain DLC_NEWSHALLOW { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			create_terrain DLC_NEWSHALLOW { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			create_terrain DLC_NEWSHALLOW { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			create_terrain DLC_NEWSHALLOW { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			create_terrain DLC_NEWSHALLOW { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			create_terrain DLC_NEWSHALLOW { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+			create_terrain DLC_NEWSHALLOW { base_terrain WNB land_percent 100 number_of_clumps 9320 set_scale_by_groups terrain_mask 1 }
+
+			/* Transition Point Placeholder */
+			create_terrain WPH1 { base_terrain WNB land_percent 4 number_of_clumps rnd(2,6) spacing_to_other_terrain_types 2 }
+
+			/* Reverting Placeholder */
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+			create_terrain WNB { base_terrain WPH1 land_percent 100 number_of_clumps 9320 set_scale_by_groups }
+
+			if SPRING_SEASON
+				/* Deep Mask */
+				create_terrain DEEP_WATER { base_terrain WNB land_percent 1 number_of_clumps rnd(1,2) spacing_to_other_terrain_types 6 terrain_mask 1 }
+				/* Ice Floes */
+				if TINY_MAP 
+					create_terrain ICE { base_terrain WNB number_of_tiles (LA / 5) number_of_clumps rnd(2,6) set_scale_by_groups }
+					create_terrain ICE { base_terrain WATER_BRIDGE number_of_clumps 12 set_scale_by_groups number_of_tiles (LA / 16) }
+				elseif SMALL_MAP
+					create_terrain ICE { base_terrain WNB number_of_tiles (LA / 8) number_of_clumps rnd(3,7) set_scale_by_groups }
+					create_terrain ICE { base_terrain WATER_BRIDGE number_of_clumps 12 set_scale_by_groups number_of_tiles (LA / 20) }
+				elseif MEDIUM_MAP
+					create_terrain ICE { base_terrain WNB number_of_tiles (LA / 12) number_of_clumps rnd(4,8) set_scale_by_groups }
+					create_terrain ICE { base_terrain WATER_BRIDGE number_of_clumps 12 set_scale_by_groups number_of_tiles (LA / 40) }			
+				elseif LARGE_MAP 
+					create_terrain ICE { base_terrain WNB number_of_tiles (LA / 14) number_of_clumps rnd(5,9) set_scale_by_groups }
+					create_terrain ICE { base_terrain WATER_BRIDGE number_of_clumps 12 set_scale_by_groups number_of_tiles (LA / 90) }					
+				elseif HUGE_MAP
+					create_terrain ICE { base_terrain WNB number_of_tiles (LA / 16) number_of_clumps rnd(6,10) set_scale_by_groups }
+					create_terrain ICE { base_terrain WATER_BRIDGE number_of_clumps 12 set_scale_by_groups number_of_tiles (LA / 100) }					
+				else 
+					create_terrain ICE { base_terrain WNB number_of_tiles (LA / 18) number_of_clumps rnd(7,11) set_scale_by_groups }
+					create_terrain ICE { base_terrain WATER_BRIDGE number_of_clumps 12 set_scale_by_groups number_of_tiles (LA / 120) }				
+				endif
+				
+			elseif SUMMER_SEASON
+				/* Deep Mask */
+				create_terrain DEEP_WATER { base_terrain WNB land_percent 1 number_of_clumps rnd(1,2) spacing_to_other_terrain_types 6 terrain_mask 2 }
+			endif
+		endif
+	endif
+
+endif
+
+<CONNECTION_GENERATION>
+
+if SPRING_SEASON
+	create_connect_to_nonplayer_land
+	{
+		replace_terrain WNB ICE
+	}
+endif
+
+<OBJECTS_GENERATION>
+create_object_group MOUNTAIN_GROUP
+{
+	add_object MOUNTAIN_ONE   16
+	add_object MOUNTAIN_TWO   16
+	add_object MOUNTAIN_THREE 16
+	add_object MOUNTAIN_FOUR  16
+	add_object MOUNTAIN_FIVE  16
+	add_object MOUNTAIN_SIX   17
+}
+create_object_group RIDGE_SEC_GROUP
+{
+	add_object RIDGE_SEC1   50
+	add_object RIDGE_SEC2   50
+}
+create_object_group HIGH_TREE_GROUP
+{
+	add_object HIGH_TREE3   25
+	add_object HIGH_TREE2   25
+	add_object HIGH_TREE1   25
+	add_object HIGH_TREE0   25
+}
+create_object_group BUSH_GROUP
+{
+	add_object BUSH_ONE   33
+	add_object BUSH_TWO   33
+	add_object BUSH_THREE 34
+}
+/* BEGIN_OBJECTS_AUTOSCRIBE */
+#const NESSIE 1973
+#const OFF_GRID 647
+#const RED_FOX 1955
+#const TREE_REED 1350
+create_object FORTIFIED_CHURCH
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+temp_min_distance_group_placement 80
+make_indestructible
+actor_area 1
+actor_area_radius 0
+}
+#const PH1_1 647
+create_object PH1_1
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 2
+actor_area_radius 20
+actor_area_to_place_in 1
+force_placement
+find_closest
+}
+#const PH2_1 647
+create_object PH2_1
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 3
+actor_area_radius 2
+actor_area_to_place_in 1
+force_placement
+find_closest
+}
+#const PH3_1 647
+create_object PH3_1
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 4
+actor_area_radius 3
+actor_area_to_place_in 1
+force_placement
+find_closest
+}
+#const PH4_1 647
+create_object PH4_1
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 5
+actor_area_radius 6
+actor_area_to_place_in 1
+force_placement
+find_closest
+}
+create_object MOUNTAIN_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+temp_min_distance_group_placement 4
+actor_area 6
+actor_area_radius 0
+avoid_actor_area 2
+}
+#const PH6_2 647
+create_object PH6_2
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 7
+actor_area_radius 2
+actor_area_to_place_in 6
+force_placement
+find_closest
+}
+#const PH7_2 647
+create_object PH7_2
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 8
+actor_area_radius 3
+actor_area_to_place_in 6
+force_placement
+find_closest
+}
+#const PH8_2 647
+create_object PH8_2
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 9
+actor_area_radius 6
+actor_area_to_place_in 6
+force_placement
+find_closest
+}
+create_object RIDGE_SEC_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+actor_area_to_place_in 3
+}
+create_object RIDGE_SEC_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+actor_area_to_place_in 7
+}
+create_object RIDGE_SEC_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+temp_min_distance_group_placement 1
+actor_area_to_place_in 3
+}
+create_object RIDGE_SEC_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+temp_min_distance_group_placement 1
+actor_area_to_place_in 7
+}
+create_object RIDGE_SEC_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+temp_min_distance_group_placement 3
+second_object HIGH_TREE3
+actor_area_to_place_in 4
+}
+create_object RIDGE_SEC_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+temp_min_distance_group_placement 2
+second_object HIGH_TREE2
+actor_area_to_place_in 4
+}
+create_object RIDGE_SEC_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+temp_min_distance_group_placement 1
+second_object HIGH_TREE1
+actor_area_to_place_in 4
+}
+create_object RIDGE_SEC_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+second_object HIGH_TREE0
+actor_area_to_place_in 4
+}
+create_object RIDGE_SEC_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+temp_min_distance_group_placement 7
+second_object HIGH_TREE3
+actor_area_to_place_in 8
+}
+create_object RIDGE_SEC_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+temp_min_distance_group_placement 5
+second_object HIGH_TREE2
+actor_area_to_place_in 8
+}
+create_object RIDGE_SEC_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+temp_min_distance_group_placement 3
+second_object HIGH_TREE1
+actor_area_to_place_in 8
+}
+create_object RIDGE_SEC_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+temp_min_distance_group_placement 1
+second_object HIGH_TREE0
+actor_area_to_place_in 8
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 3
+second_object HIGH_TREE3
+actor_area 10
+actor_area_radius 6
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 2
+second_object HIGH_TREE2
+actor_area 11
+actor_area_radius 6
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 1
+second_object HIGH_TREE1
+actor_area 12
+actor_area_radius 6
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_PEAK
+min_distance_to_map_edge 1
+second_object HIGH_TREE0
+actor_area 13
+actor_area_radius 6
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 7
+second_object FOREST_TREE7
+avoid_actor_area 5
+avoid_actor_area 9
+avoid_actor_area 10
+avoid_actor_area 11
+avoid_actor_area 12
+avoid_actor_area 13
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 6
+second_object FOREST_TREE6
+avoid_actor_area 5
+avoid_actor_area 9
+avoid_actor_area 10
+avoid_actor_area 11
+avoid_actor_area 12
+avoid_actor_area 13
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 5
+second_object FOREST_TREE5
+avoid_actor_area 5
+avoid_actor_area 9
+avoid_actor_area 10
+avoid_actor_area 11
+avoid_actor_area 12
+avoid_actor_area 13
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 4
+second_object FOREST_TREE4
+avoid_actor_area 5
+avoid_actor_area 9
+avoid_actor_area 10
+avoid_actor_area 11
+avoid_actor_area 12
+avoid_actor_area 13
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 3
+second_object FOREST_TREE3
+avoid_actor_area 5
+avoid_actor_area 9
+avoid_actor_area 10
+avoid_actor_area 11
+avoid_actor_area 12
+avoid_actor_area 13
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 2
+second_object FOREST_TREE2
+avoid_actor_area 5
+avoid_actor_area 9
+avoid_actor_area 10
+avoid_actor_area 11
+avoid_actor_area 12
+avoid_actor_area 13
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 1
+second_object FOREST_TREE1
+avoid_actor_area 5
+avoid_actor_area 9
+avoid_actor_area 10
+avoid_actor_area 11
+avoid_actor_area 12
+avoid_actor_area 13
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+second_object FOREST_TREE0
+avoid_actor_area 5
+avoid_actor_area 9
+avoid_actor_area 10
+avoid_actor_area 11
+avoid_actor_area 12
+avoid_actor_area 13
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 11
+second_object FOREST_TREE7
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 10
+second_object FOREST_TREE6
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 9
+second_object FOREST_TREE5
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 8
+second_object FOREST_TREE4
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 7
+second_object FOREST_TREE3
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 6
+second_object FOREST_TREE2
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 5
+second_object FOREST_TREE1
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 4
+second_object FOREST_TREE0
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 3
+second_object HIGH_TREE3
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 2
+second_object HIGH_TREE2
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+temp_min_distance_group_placement 1
+second_object HIGH_TREE1
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on FOREST_BASE
+min_distance_to_map_edge 1
+second_object HIGH_TREE0
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on DRY_BEACH_OUTER
+temp_min_distance_group_placement 1
+actor_area 14
+actor_area_radius 0
+}
+#const PH14_3 647
+create_object PH14_3
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 15
+actor_area_radius 0
+actor_area_to_place_in 14
+force_placement
+find_closest
+}
+#const PH15_3 647
+create_object PH15_3
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 16
+actor_area_radius 1
+actor_area_to_place_in 14
+force_placement
+find_closest
+}
+#const PH16_3 647
+create_object PH16_3
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 17
+if TINY_MAP actor_area_radius 12 elseif SMALL_MAP actor_area_radius 14 elseif MEDIUM_MAP actor_area_radius 17 elseif LARGE_MAP actor_area_radius 19 elseif HUGE_MAP actor_area_radius 22 else actor_area_radius 24 endif
+actor_area_to_place_in 14
+force_placement
+find_closest
+}
+#const PH17_3 647
+create_object PH17_3
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 18
+if TINY_MAP actor_area_radius 6 elseif SMALL_MAP actor_area_radius 7 elseif MEDIUM_MAP actor_area_radius 8 elseif LARGE_MAP actor_area_radius 10 elseif HUGE_MAP actor_area_radius 11 else actor_area_radius 12 endif
+actor_area_to_place_in 14
+force_placement
+find_closest
+}
+create_object ANTIQUITY_SHIPWRECK1
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on DRY_BEACH_INNER
+temp_min_distance_group_placement 24
+actor_area 19
+actor_area_radius 2
+actor_area_to_place_in 16
+avoid_actor_area 15
+}
+create_object ANTIQUITY_SHIPWRECK2
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on DRY_BEACH_INNER
+temp_min_distance_group_placement 24
+actor_area 20
+actor_area_radius 2
+actor_area_to_place_in 16
+avoid_actor_area 15
+avoid_actor_area 19
+}
+create_object ANTIQUITY_SHIPWRECK3
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on DRY_BEACH_INNER
+temp_min_distance_group_placement 24
+actor_area_to_place_in 16
+avoid_actor_area 15
+avoid_actor_area 19
+avoid_actor_area 20
+}
+create_object BEACH_EC1
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on DRY_BEACH_INNER
+temp_min_distance_group_placement 8
+actor_area 21
+actor_area_radius 2
+actor_area_to_place_in 16
+avoid_actor_area 15
+}
+create_object BEACH_EC2
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on DRY_BEACH_INNER
+temp_min_distance_group_placement 8
+actor_area_to_place_in 16
+avoid_actor_area 15
+avoid_actor_area 21
+}
+create_object TREE_REED
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on DRY_BEACH_INNER
+temp_min_distance_group_placement 8
+actor_area 22
+actor_area_radius 2
+actor_area_to_place_in 16
+avoid_actor_area 15
+}
+create_object TREE_REED
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on DRY_BEACH_INNER
+temp_min_distance_group_placement 8
+actor_area_to_place_in 16
+avoid_actor_area 15
+avoid_actor_area 22
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+layer_to_place_on WNB
+terrain_to_place_on DEEP_WATER
+second_object NESSIE
+actor_area 23
+if TINY_MAP actor_area_radius 40 elseif SMALL_MAP actor_area_radius 48 elseif MEDIUM_MAP actor_area_radius 56 elseif LARGE_MAP actor_area_radius 64 elseif HUGE_MAP actor_area_radius 72 else actor_area_radius 80 endif
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+layer_to_place_on DEEP_WATER
+terrain_to_place_on WNB
+second_object NESSIE
+avoid_actor_area 23
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on ICE
+temp_min_distance_group_placement 1
+actor_area 24
+actor_area_radius 0
+}
+#const PH24_4 647
+create_object PH24_4
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 25
+actor_area_radius 0
+actor_area_to_place_in 24
+force_placement
+find_closest
+}
+#const PH25_4 647
+create_object PH25_4
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 26
+actor_area_radius 1
+actor_area_to_place_in 24
+force_placement
+find_closest
+}
+#const PH26_4 647
+create_object PH26_4
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 27
+actor_area_radius 2
+actor_area_to_place_in 24
+force_placement
+find_closest
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on WATER_BRIDGE
+temp_min_distance_group_placement 4
+second_object SHORE_FISH
+actor_area 28
+actor_area_radius 0
+}
+#const PH28_5 647
+create_object PH28_5
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 29
+actor_area_radius 4
+actor_area_to_place_in 28
+force_placement
+find_closest
+}
+#const PH29_5 647
+create_object PH29_5
+{
+number_of_groups 9320
+set_scaling_to_map_size
+actor_area 30
+actor_area_radius 6
+actor_area_to_place_in 28
+force_placement
+find_closest
+}
+create_object ON_GRID
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on WNB
+temp_min_distance_group_placement 4
+second_object SHORE_FISH
+actor_area_to_place_in 26
+avoid_actor_area 25
+avoid_actor_area 29
+}
+create_object OFF_GRID
+{
+set_place_for_every_player
+second_object TOWN_CENTER
+find_closest
+actor_area 31
+actor_area_radius 30
+}
+create_object FORAGE
+{
+set_place_for_every_player
+set_gaia_object_only
+number_of_objects 6
+group_placement_radius 1
+set_tight_grouping
+max_distance_to_other_zones 3
+min_distance_to_map_edge 3
+avoid_forest_zone 2
+avoid_cliff_zone 3
+min_distance_to_players 10
+max_distance_to_players 12
+set_circular_placement
+enable_tile_shuffling
+find_closest
+actor_area 32
+actor_area_radius 1
+}
+#const PH32_6 647
+create_object PH32_6
+{
+set_place_for_every_player
+number_of_groups 36
+actor_area 33
+actor_area_radius 12
+actor_area_to_place_in 32
+force_placement
+find_closest
+}
+#const PH33_6 647
+create_object PH33_6
+{
+set_place_for_every_player
+number_of_groups 36
+actor_area 34
+actor_area_radius 8
+actor_area_to_place_in 32
+force_placement
+find_closest
+}
+#const PH34_6 647
+create_object PH34_6
+{
+set_place_for_every_player
+number_of_groups 36
+actor_area 35
+actor_area_radius 6
+actor_area_to_place_in 32
+force_placement
+find_closest
+}
+create_object GOLD
+{
+set_place_for_every_player
+set_gaia_object_only
+number_of_objects 4
+group_placement_radius 2
+set_tight_grouping
+max_distance_to_other_zones 3
+min_distance_to_map_edge 3
+avoid_forest_zone 2
+avoid_cliff_zone 3
+min_distance_to_players 12
+max_distance_to_players 16
+set_circular_placement
+enable_tile_shuffling
+find_closest
+actor_area 36
+actor_area_radius 1
+avoid_actor_area 33
+}
+#const PH36_7 647
+create_object PH36_7
+{
+set_place_for_every_player
+number_of_groups 16
+actor_area 37
+actor_area_radius 12
+actor_area_to_place_in 36
+force_placement
+find_closest
+}
+#const PH37_7 647
+create_object PH37_7
+{
+set_place_for_every_player
+number_of_groups 16
+actor_area 38
+actor_area_radius 8
+actor_area_to_place_in 36
+force_placement
+find_closest
+}
+#const PH38_7 647
+create_object PH38_7
+{
+set_place_for_every_player
+number_of_groups 16
+actor_area 39
+actor_area_radius 6
+actor_area_to_place_in 36
+force_placement
+find_closest
+}
+create_object GOLD
+{
+set_place_for_every_player
+set_gaia_object_only
+number_of_objects 3
+group_placement_radius 1
+set_tight_grouping
+max_distance_to_other_zones 3
+min_distance_to_map_edge 3
+avoid_forest_zone 2
+avoid_cliff_zone 3
+min_distance_to_players 18
+max_distance_to_players 24
+set_circular_placement
+enable_tile_shuffling
+find_closest
+actor_area 40
+actor_area_radius 1
+avoid_actor_area 33
+avoid_actor_area 37
+}
+#const PH40_8 647
+create_object PH40_8
+{
+set_place_for_every_player
+number_of_groups 9
+actor_area 41
+actor_area_radius 12
+actor_area_to_place_in 40
+force_placement
+find_closest
+}
+#const PH41_8 647
+create_object PH41_8
+{
+set_place_for_every_player
+number_of_groups 9
+actor_area 42
+actor_area_radius 8
+actor_area_to_place_in 40
+force_placement
+find_closest
+}
+#const PH42_8 647
+create_object PH42_8
+{
+set_place_for_every_player
+number_of_groups 9
+actor_area 43
+actor_area_radius 6
+actor_area_to_place_in 40
+force_placement
+find_closest
+}
+create_object GOLD
+{
+set_place_for_every_player
+set_gaia_object_only
+number_of_objects 2
+group_placement_radius 1
+set_tight_grouping
+max_distance_to_other_zones 3
+min_distance_to_map_edge 3
+avoid_forest_zone 2
+avoid_cliff_zone 3
+min_distance_to_players 26
+max_distance_to_players 30
+set_circular_placement
+enable_tile_shuffling
+find_closest
+actor_area 44
+actor_area_radius 1
+avoid_actor_area 33
+avoid_actor_area 37
+avoid_actor_area 41
+}
+#const PH44_9 647
+create_object PH44_9
+{
+set_place_for_every_player
+number_of_groups 4
+actor_area 45
+actor_area_radius 8
+actor_area_to_place_in 44
+force_placement
+find_closest
+}
+#const PH45_9 647
+create_object PH45_9
+{
+set_place_for_every_player
+number_of_groups 4
+actor_area 46
+actor_area_radius 6
+actor_area_to_place_in 44
+force_placement
+find_closest
+}
+create_object STONE
+{
+set_place_for_every_player
+set_gaia_object_only
+number_of_objects 5
+group_placement_radius 2
+set_tight_grouping
+max_distance_to_other_zones 3
+min_distance_to_map_edge 3
+avoid_forest_zone 2
+avoid_cliff_zone 3
+min_distance_to_players 14
+max_distance_to_players 18
+set_circular_placement
+enable_tile_shuffling
+find_closest
+actor_area 47
+actor_area_radius 1
+avoid_actor_area 34
+avoid_actor_area 38
+avoid_actor_area 42
+avoid_actor_area 45
+}
+#const PH47_10 647
+create_object PH47_10
+{
+set_place_for_every_player
+number_of_groups 25
+actor_area 48
+actor_area_radius 8
+actor_area_to_place_in 47
+force_placement
+find_closest
+}
+#const PH48_10 647
+create_object PH48_10
+{
+set_place_for_every_player
+number_of_groups 25
+actor_area 49
+actor_area_radius 6
+actor_area_to_place_in 47
+force_placement
+find_closest
+}
+create_object STONE
+{
+set_place_for_every_player
+set_gaia_object_only
+number_of_objects 4
+group_placement_radius 1
+set_tight_grouping
+max_distance_to_other_zones 3
+min_distance_to_map_edge 2
+avoid_forest_zone 2
+avoid_cliff_zone 3
+min_distance_to_players 20
+max_distance_to_players 26
+set_circular_placement
+enable_tile_shuffling
+find_closest
+actor_area 50
+actor_area_radius 6
+avoid_actor_area 34
+avoid_actor_area 38
+avoid_actor_area 42
+avoid_actor_area 45
+avoid_actor_area 48
+}
+create_object SHEEP
+{
+set_place_for_every_player
+number_of_objects 4
+set_loose_grouping
+min_distance_to_map_edge 3
+avoid_forest_zone 2
+avoid_cliff_zone 3
+min_distance_to_players 4
+max_distance_to_players 6
+set_circular_placement
+enable_tile_shuffling
+find_closest
+actor_area 51
+actor_area_radius 6
+avoid_actor_area 35
+avoid_actor_area 39
+avoid_actor_area 43
+avoid_actor_area 46
+avoid_actor_area 49
+avoid_actor_area 50
+}
+create_object GRIZZLY_BEAR
+{
+set_place_for_every_player
+set_gaia_object_only
+number_of_groups 2
+min_distance_to_map_edge 3
+avoid_forest_zone 3
+avoid_cliff_zone 3
+min_distance_to_players 14
+max_distance_to_players 22
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 12
+find_closest
+actor_area 52
+actor_area_radius 6
+avoid_actor_area 35
+avoid_actor_area 39
+avoid_actor_area 43
+avoid_actor_area 46
+avoid_actor_area 49
+avoid_actor_area 50
+avoid_actor_area 51
+}
+create_object SHEEP
+{
+set_place_for_every_player
+set_gaia_object_only
+number_of_objects 2
+number_of_groups 2
+set_loose_grouping
+min_distance_to_map_edge 3
+avoid_forest_zone 2
+avoid_cliff_zone 3
+min_distance_to_players 14
+max_distance_to_players 24
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 16
+find_closest
+actor_area 53
+actor_area_radius 6
+avoid_actor_area 35
+avoid_actor_area 39
+avoid_actor_area 43
+avoid_actor_area 46
+avoid_actor_area 49
+avoid_actor_area 50
+avoid_actor_area 51
+avoid_actor_area 52
+}
+create_object DEER
+{
+set_place_for_every_player
+set_gaia_object_only
+number_of_objects rnd(2,3)
+set_loose_grouping
+min_distance_to_map_edge 3
+avoid_forest_zone 3
+avoid_cliff_zone 3
+min_distance_to_players 14
+max_distance_to_players 24
+set_circular_placement
+enable_tile_shuffling
+find_closest
+avoid_actor_area 30
+avoid_actor_area 35
+avoid_actor_area 39
+avoid_actor_area 43
+avoid_actor_area 46
+avoid_actor_area 49
+avoid_actor_area 50
+avoid_actor_area 51
+avoid_actor_area 52
+avoid_actor_area 53
+}
+create_object BUSH_GROUP
+{
+set_place_for_every_player
+set_gaia_object_only
+number_of_groups 2
+avoid_cliff_zone 3
+min_distance_to_players 4
+max_distance_to_players 5
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 2
+find_closest
+}
+create_object BUSH_GROUP
+{
+set_place_for_every_player
+set_gaia_object_only
+number_of_groups 3
+avoid_cliff_zone 3
+min_distance_to_players 6
+max_distance_to_players 8
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 2
+find_closest
+}
+create_object VILLAGER
+{
+set_place_for_every_player
+min_distance_to_players 6
+max_distance_to_players 7
+set_circular_placement
+enable_tile_shuffling
+find_closest
+actor_area 54
+actor_area_radius 6
+}
+create_object PROTO_HUSSAR
+{
+set_place_for_every_player
+min_distance_to_players 8
+max_distance_to_players 9
+set_circular_placement
+enable_tile_shuffling
+find_closest
+avoid_actor_area 54
+}
+create_object RELIC
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+layer_to_place_on CLIFF_MASK
+min_distance_to_map_edge 2
+avoid_forest_zone 1
+min_distance_to_players 40
+set_circular_placement
+enable_tile_shuffling
+if TINY_MAP temp_min_distance_group_placement 30 elseif SMALL_MAP temp_min_distance_group_placement 36 elseif MEDIUM_MAP temp_min_distance_group_placement 42 elseif LARGE_MAP temp_min_distance_group_placement 48 elseif HUGE_MAP temp_min_distance_group_placement 54 else temp_min_distance_group_placement 60 endif
+second_object GRAVE
+actor_area 55
+if TINY_MAP actor_area_radius 6 elseif SMALL_MAP actor_area_radius 7 elseif MEDIUM_MAP actor_area_radius 8 elseif LARGE_MAP actor_area_radius 10 elseif HUGE_MAP actor_area_radius 11 else actor_area_radius 12 endif
+avoid_actor_area 17
+}
+create_object STONE
+{
+set_gaia_object_only
+number_of_objects 3
+number_of_groups 9320
+set_tight_grouping
+set_scaling_to_map_size
+layer_to_place_on CLIFF_MASK
+min_distance_to_map_edge 2
+avoid_forest_zone 1
+min_distance_to_players 40
+set_circular_placement
+enable_tile_shuffling
+if TINY_MAP temp_min_distance_group_placement 30 elseif SMALL_MAP temp_min_distance_group_placement 36 elseif MEDIUM_MAP temp_min_distance_group_placement 42 elseif LARGE_MAP temp_min_distance_group_placement 48 elseif HUGE_MAP temp_min_distance_group_placement 54 else temp_min_distance_group_placement 60 endif
+actor_area 56
+if TINY_MAP actor_area_radius 6 elseif SMALL_MAP actor_area_radius 7 elseif MEDIUM_MAP actor_area_radius 8 elseif LARGE_MAP actor_area_radius 10 elseif HUGE_MAP actor_area_radius 11 else actor_area_radius 12 endif
+avoid_actor_area 18
+avoid_actor_area 55
+}
+create_object GRIZZLY_BEAR
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+min_distance_to_map_edge 2
+avoid_forest_zone 1
+min_distance_to_players 40
+set_circular_placement
+enable_tile_shuffling
+if TINY_MAP temp_min_distance_group_placement 30 elseif SMALL_MAP temp_min_distance_group_placement 36 elseif MEDIUM_MAP temp_min_distance_group_placement 42 elseif LARGE_MAP temp_min_distance_group_placement 48 elseif HUGE_MAP temp_min_distance_group_placement 54 else temp_min_distance_group_placement 60 endif
+actor_area 57
+if TINY_MAP actor_area_radius 6 elseif SMALL_MAP actor_area_radius 7 elseif MEDIUM_MAP actor_area_radius 8 elseif LARGE_MAP actor_area_radius 10 elseif HUGE_MAP actor_area_radius 11 else actor_area_radius 12 endif
+avoid_actor_area 18
+avoid_actor_area 27
+avoid_actor_area 55
+avoid_actor_area 56
+}
+create_object RED_FOX
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+min_distance_to_map_edge 2
+avoid_forest_zone 1
+min_distance_to_players 40
+set_circular_placement
+enable_tile_shuffling
+if TINY_MAP temp_min_distance_group_placement 30 elseif SMALL_MAP temp_min_distance_group_placement 36 elseif MEDIUM_MAP temp_min_distance_group_placement 42 elseif LARGE_MAP temp_min_distance_group_placement 48 elseif HUGE_MAP temp_min_distance_group_placement 54 else temp_min_distance_group_placement 60 endif
+actor_area 58
+if TINY_MAP actor_area_radius 6 elseif SMALL_MAP actor_area_radius 7 elseif MEDIUM_MAP actor_area_radius 8 elseif LARGE_MAP actor_area_radius 10 elseif HUGE_MAP actor_area_radius 11 else actor_area_radius 12 endif
+avoid_actor_area 18
+avoid_actor_area 27
+avoid_actor_area 55
+avoid_actor_area 56
+avoid_actor_area 57
+}
+create_object SHEEP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+min_distance_to_map_edge 2
+avoid_forest_zone 1
+min_distance_to_players 30
+set_circular_placement
+enable_tile_shuffling
+if TINY_MAP temp_min_distance_group_placement 12 elseif SMALL_MAP temp_min_distance_group_placement 14 elseif MEDIUM_MAP temp_min_distance_group_placement 17 elseif LARGE_MAP temp_min_distance_group_placement 19 elseif HUGE_MAP temp_min_distance_group_placement 22 else temp_min_distance_group_placement 24 endif
+actor_area 59
+actor_area_radius 12
+avoid_actor_area 18
+avoid_actor_area 55
+avoid_actor_area 56
+avoid_actor_area 57
+avoid_actor_area 58
+}
+create_object HAWK
+{
+set_gaia_object_only
+number_of_groups 4
+set_scaling_to_map_size
+min_distance_to_players 30
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 20
+}
+create_object WOLF
+{
+set_gaia_object_only
+number_of_objects rnd(1,2)
+number_of_groups 9320
+set_tight_grouping
+set_scaling_to_map_size
+max_distance_to_other_zones 8
+min_distance_to_map_edge 2
+temp_min_distance_group_placement 24
+avoid_actor_area 31
+avoid_actor_area 59
+}
+create_object BUSH_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+min_distance_to_map_edge 2
+min_distance_to_players 12
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 12
+}
+create_object HIGH_TREE_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+min_distance_to_map_edge 2
+min_distance_to_players 16
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 12
+}
+create_object OFF_GRID
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+layer_to_place_on CLIFF_MASK
+min_distance_to_map_edge 2
+min_distance_to_players 24
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 24
+second_object REC1
+}
+create_object OFF_GRID
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+layer_to_place_on CLIFF_MASK
+min_distance_to_map_edge 2
+min_distance_to_players 24
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 24
+second_object REC2
+}
+create_object OFF_GRID
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+layer_to_place_on CLIFF_MASK
+min_distance_to_map_edge 2
+min_distance_to_players 24
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 32
+second_object REC3
+}
+create_object OFF_GRID
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+layer_to_place_on CLIFF_MASK
+min_distance_to_map_edge 2
+min_distance_to_players 24
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 32
+second_object REC4
+}
+create_object BUSH_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+layer_to_place_on CLIFF_MASK
+min_distance_to_map_edge 2
+min_distance_to_players 24
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 24
+second_object REC1
+}
+create_object BUSH_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+layer_to_place_on CLIFF_MASK
+min_distance_to_map_edge 2
+min_distance_to_players 24
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 24
+second_object REC2
+}
+create_object BUSH_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+layer_to_place_on CLIFF_MASK
+min_distance_to_map_edge 2
+min_distance_to_players 24
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 32
+second_object REC3
+}
+create_object BUSH_GROUP
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+layer_to_place_on CLIFF_MASK
+min_distance_to_map_edge 2
+min_distance_to_players 24
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 32
+second_object REC4
+}
+create_object PEC1
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on LAND_BASE
+min_distance_to_players 16
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 36
+actor_area 60
+actor_area_radius 3
+}
+create_object PEC2
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on LAND_BASE
+min_distance_to_players 16
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 36
+actor_area 61
+actor_area_radius 3
+avoid_actor_area 60
+}
+create_object PEC3
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on LAND_BASE
+min_distance_to_players 16
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 36
+actor_area 62
+actor_area_radius 3
+avoid_actor_area 60
+avoid_actor_area 61
+}
+create_object PEC4
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on LAND_BASE
+min_distance_to_players 16
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 36
+actor_area 63
+actor_area_radius 3
+avoid_actor_area 60
+avoid_actor_area 61
+avoid_actor_area 62
+}
+create_object PEC5
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on LAND_BASE
+min_distance_to_players 16
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 36
+actor_area 64
+actor_area_radius 3
+avoid_actor_area 60
+avoid_actor_area 61
+avoid_actor_area 62
+avoid_actor_area 63
+}
+create_object PEC6
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on LAND_BASE
+min_distance_to_players 16
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 36
+actor_area 65
+actor_area_radius 3
+avoid_actor_area 60
+avoid_actor_area 61
+avoid_actor_area 62
+avoid_actor_area 63
+avoid_actor_area 64
+}
+create_object PEC7
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on LAND_BASE
+min_distance_to_players 16
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 36
+actor_area 66
+actor_area_radius 3
+avoid_actor_area 60
+avoid_actor_area 61
+avoid_actor_area 62
+avoid_actor_area 63
+avoid_actor_area 64
+avoid_actor_area 65
+}
+create_object PEC8
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on LAND_BASE
+min_distance_to_players 16
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 36
+actor_area 67
+actor_area_radius 3
+avoid_actor_area 60
+avoid_actor_area 61
+avoid_actor_area 62
+avoid_actor_area 63
+avoid_actor_area 64
+avoid_actor_area 65
+avoid_actor_area 66
+}
+create_object PEC9
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on LAND_BASE
+min_distance_to_players 16
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 36
+actor_area 68
+actor_area_radius 3
+avoid_actor_area 60
+avoid_actor_area 61
+avoid_actor_area 62
+avoid_actor_area 63
+avoid_actor_area 64
+avoid_actor_area 65
+avoid_actor_area 66
+avoid_actor_area 67
+}
+create_object PEC10
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on LAND_BASE
+min_distance_to_players 16
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 36
+actor_area 69
+actor_area_radius 3
+avoid_actor_area 60
+avoid_actor_area 61
+avoid_actor_area 62
+avoid_actor_area 63
+avoid_actor_area 64
+avoid_actor_area 65
+avoid_actor_area 66
+avoid_actor_area 67
+avoid_actor_area 68
+}
+create_object PEC11
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on LAND_BASE
+min_distance_to_players 16
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 36
+actor_area 70
+actor_area_radius 3
+avoid_actor_area 60
+avoid_actor_area 61
+avoid_actor_area 62
+avoid_actor_area 63
+avoid_actor_area 64
+avoid_actor_area 65
+avoid_actor_area 66
+avoid_actor_area 67
+avoid_actor_area 68
+avoid_actor_area 69
+}
+create_object PEC12
+{
+set_gaia_object_only
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on LAND_BASE
+min_distance_to_players 16
+set_circular_placement
+enable_tile_shuffling
+temp_min_distance_group_placement 36
+avoid_actor_area 60
+avoid_actor_area 61
+avoid_actor_area 62
+avoid_actor_area 63
+avoid_actor_area 64
+avoid_actor_area 65
+avoid_actor_area 66
+avoid_actor_area 67
+avoid_actor_area 68
+avoid_actor_area 69
+avoid_actor_area 70
+}
+create_object BLOCKER
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on WATER_BRIDGE
+}
+create_object BLOCKER
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on WNB
+}
+create_object BLOCKER
+{
+set_gaia_object_only
+set_gaia_unconvertible
+number_of_groups 9320
+set_scaling_to_map_size
+terrain_to_place_on DEEP_WATER
+}
+/* END_OBJECTS_AUTOSCRIBE */
+
+if REGICIDE create_object KING { set_place_for_every_player find_closest } else endif
+
+<CONNECTION_GENERATION>
+
+<LAND_GENERATION>
+base_terrain PHT1
+create_land { terrain_type PHT2	land_position 49.5 49.5	number_of_tiles LA base_size 0 left_border (50 - LRP + 6) right_border (50 - LRP + 6) top_border (50 - LRP + 6) bottom_border (50 - LRP + 6) border_fuzziness 16 }
+create_player_lands { terrain_type PHT1 land_percent 0 circle_radius (LRP + 10) 0 }
+
+/* LAND_AUTOSCRIBE */
