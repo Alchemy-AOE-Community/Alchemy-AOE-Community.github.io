@@ -63,71 +63,71 @@ map_links:
 maps: 
   - sprint:       1
     round:        1
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-04 "Grunwald"
+    creator:      DesAnderes
   - sprint:       1
     round:        2
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-07 "Nieszawa"
+    creator:      TechChariot
   
   - sprint:       2
     round:        1
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-08 "Mysia Wieza"
+    creator:      TechChariot
   - sprint:       2
     round:        2
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-05 "Helski Polwysep"
+    creator:      Jasuni
   - sprint:       2
     round:        3
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-09 "Biebrza"
+    creator:      Zetnus
   - sprint:       2
     round:        4
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-03 "Pustynia Bledowska"
+    creator:      DesAnderes
   - sprint:       2
     round:        5
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-06 "Mazury"
+    creator:      DesAnderes
   - sprint:       2
     round:        6
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-02 "Morskie Oko"
+    creator:      TechChariot
   
   - sprint:       3
     round:        1
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-04 "Grunwald"
+    creator:      DesAnderes
   - sprint:       3
     round:        2
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-07 "Nieszawa"
+    creator:      TechChariot
   
   - sprint:       4
     round:        1
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-08 "Mysia Wieza"
+    creator:      TechChariot
   - sprint:       4
     round:        2
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-05 "Helski Polwysep"
+    creator:      Jasuni
   - sprint:       4
     round:        3
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-09 "Biebrza"
+    creator:      Zetnus
   - sprint:       4
     round:        4
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-03 "Pustynia Bledowska"
+    creator:      DesAnderes
   - sprint:       4
     round:        5
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-06 "Mazury"
+    creator:      DesAnderes
   - sprint:       4
     round:        6
-    featured_map: TBD
-    creator:      TBD
+    featured_map: PL-02 "Morskie Oko"
+    creator:      TechChariot
 
 
 sprints:
