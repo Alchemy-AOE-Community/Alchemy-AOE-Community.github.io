@@ -65,9 +65,14 @@ function initDefinitions(season) {
         path.style.fill = "none";
 
         const link = document.createElementNS(SVG_NS, "a");
-        link.setAttributeNS(XLINK_NS, "href", getImageLink(fullLabel));
+        const href = getImageLink(fullLabel, season);
+        link.setAttributeNS(XLINK_NS, "href", href);
         link.setAttribute("target", "_blank");
         link.setAttribute("rel", "noopener noreferrer");
+
+        if (season === "ALS1" || season === "ALS2") {
+          link.setAttribute("download", "");
+        }
 
         const img = document.createElementNS(SVG_NS, "image");
         const imgPath = getImagePath(fullLabel, season);
@@ -409,9 +414,12 @@ function initDefinitions(season) {
         return stockMap[prefix] || "/assets/images/Question_Mark.jpg";
       }
 
-      function getImageLink(label) {
-        return `/RedirectLatest.html?file=CHEM-${label}`;
+    function getImageLink(label, season) {
+      if (season === "ALS1" || season === "ALS2") {
+        return `/resources/${season}/Archive_Specs/${label}.pdf`;
       }
+      return `/RedirectLatest.html?file=CHEM-${label}`;
+    }
 
       function localBBox(el) {
         if (el.hasAttribute("x") && el.hasAttribute("y") &&

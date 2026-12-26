@@ -97,11 +97,11 @@ sprints:
     sprint_name: Sprint1
     notes: | 
 
-    registration_sheet:    https://raw.githubusercontent.com/Alchemy-AOE-Community/Alchemy-AOE-Community.github.io/main/site/resources/ALS4/Sprint1/Registration.ods
-    seeding_sheet:         https://raw.githubusercontent.com/Alchemy-AOE-Community/Alchemy-AOE-Community.github.io/main/site/resources/ALS4/Sprint1/Seeding.ods
+    registration_sheet:    https://raw.githubusercontent.com/Alchemy-AOE-Community/Alchemy-AOE-Community.github.io/main/site/resources/ALS3/Sprint1/Registration.ods
+    seeding_sheet:         https://raw.githubusercontent.com/Alchemy-AOE-Community/Alchemy-AOE-Community.github.io/main/site/resources/ALS3/Sprint1/Seeding.ods
     live_scoreboard_sheet: https://docs.google.com/spreadsheets/d/1Pa4N_iDTdkAUK-6fqrUW1pLlshEtg2BWpVD1OP6R7_I/edit?gid=0#gid=0
     live_scoreboard_frame: https://docs.google.com/spreadsheets/d/e/2PACX-1vQDIjDr2PPHTzjKd-cNiXg3d3bSTLM0ygOw7cjxNaC4jI1hpNNZa4NgXmdtnNxtNj9sk5d6StW3FCn_/pubhtml?gid=0&amp;single=true&amp;widget=true&amp;headers=false
-    results_sheet:         https://raw.githubusercontent.com/Alchemy-AOE-Community/Alchemy-AOE-Community.github.io/main/site/resources/ALS4/Sprint1/Results.ods
+    results_sheet:         https://raw.githubusercontent.com/Alchemy-AOE-Community/Alchemy-AOE-Community.github.io/main/site/resources/ALS3/Sprint1/Results.ods
     prize_winners: 8
     prize_ineligibles: 0
     show_players: true
@@ -111,11 +111,11 @@ sprints:
     sprint_name: Sprint2
     notes: | 
 
-    registration_sheet:    https://raw.githubusercontent.com/Alchemy-AOE-Community/Alchemy-AOE-Community.github.io/main/site/resources/ALS4/Sprint2/Registration.ods
-    seeding_sheet:         https://raw.githubusercontent.com/Alchemy-AOE-Community/Alchemy-AOE-Community.github.io/main/site/resources/ALS4/Sprint2/Seeding.ods
+    registration_sheet:    https://raw.githubusercontent.com/Alchemy-AOE-Community/Alchemy-AOE-Community.github.io/main/site/resources/ALS3/Sprint2/Registration.ods
+    seeding_sheet:         https://raw.githubusercontent.com/Alchemy-AOE-Community/Alchemy-AOE-Community.github.io/main/site/resources/ALS3/Sprint2/Seeding.ods
     live_scoreboard_sheet: https://docs.google.com/spreadsheets/d/1Pa4N_iDTdkAUK-6fqrUW1pLlshEtg2BWpVD1OP6R7_I/edit?gid=254196132#gid=254196132
     live_scoreboard_frame: https://docs.google.com/spreadsheets/d/e/2PACX-1vQDIjDr2PPHTzjKd-cNiXg3d3bSTLM0ygOw7cjxNaC4jI1hpNNZa4NgXmdtnNxtNj9sk5d6StW3FCn_/pubhtml?gid=254196132&amp;single=true&amp;widget=true&amp;headers=false
-    results_sheet:         https://raw.githubusercontent.com/Alchemy-AOE-Community/Alchemy-AOE-Community.github.io/main/site/resources/ALS4/Sprint2/Results.ods     
+    results_sheet:         https://raw.githubusercontent.com/Alchemy-AOE-Community/Alchemy-AOE-Community.github.io/main/site/resources/ALS3/Sprint2/Results.ods     
     prize_winners: 8
     prize_ineligibles: 0
     show_players: true
