@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/assets/main.css">
   <style>
     body { max-width: 50rem; margin: 2rem auto; padding: 0 1rem; }
-    .header-box, .search-box, .countdown-box, .recent-box, .message-box {
+    .header-box, .search-box, .countdown-box, .recent-box, .message-box, .status-box {
       background: white;
       border: 3px solid black;
       padding: 1rem 1.25rem;
@@ -17,7 +17,7 @@
     .header-box h1 { margin: 0 0 0.25rem 0; font-size: 1.4rem; text-align: left; }
     .header-box p { margin: 0; text-align: left; }
     .search-box p, .recent-box p { margin: 0 0 0.75rem 0; }
-    #status { margin: 0.5rem 0; font-weight: 500; }
+    #status { margin: 0; font-weight: 500; }
     table { width: 100%; border-collapse: collapse; border: 3px solid black; margin-top: 0.5rem; margin-bottom: 2rem; }
     th, td { text-align: center; padding: 0.35rem 0.5rem; border: 1px solid #333; }
     th { background: #f5f5f5; font-weight: 600; }
@@ -38,7 +38,7 @@
   <div class="search-box" id="search-box">
     <p><strong>Search Specifications:</strong></p>
     <form id="search-form">
-      <input type="text" id="search-input" placeholder="e.g. CHEM-HDBK-L008" autocomplete="off">
+      <input type="text" id="search-input" placeholder="e.g. CHEM-HDBK-L008 or PL-01" autocomplete="off">
       <button type="submit" class="styled">Search</button>
     </form>
   </div>
@@ -53,7 +53,9 @@
       <h1>Search Results for <strong id="doc-name"></strong></h1>
       <p>Select Version From Table Below</p>
     </div>
-    <p id="status">Loading…</p>
+    <div class="status-box" id="status-box">
+      <p id="status">Loading…</p>
+    </div>
     <div class="countdown-box" id="countdown-box" hidden>
       <button id="cancel" class="cancel-large">Cancel redirect &amp; choose a version</button>
       <p id="countdown"></p>
@@ -74,6 +76,7 @@
     const params = new URLSearchParams(location.search);
     const rawPrefix = (params.get('file') || '').trim();
     const statusEl = document.getElementById('status');
+    const statusBox = document.getElementById('status-box');
     const countdownEl = document.getElementById('countdown');
     const countdownBox = document.getElementById('countdown-box');
     const tableContainer = document.getElementById('table-container');
@@ -130,10 +133,10 @@
       return;
     }
 
-    // We have a prefix – try to load it exactly
     searchBox.hidden = true;
     recentBox.hidden = true;
     resultsArea.hidden = false;
+    statusBox.hidden = false;
     docNameEl.textContent = rawPrefix;
     statusEl.textContent = `Looking up “${rawPrefix}”…`;
 
@@ -142,16 +145,76 @@
     const branch = 'download-to-click-links';
     const apiBase = `https://api.github.com/repos/${owner}/${repo}`;
 
-    try {
-      const folder = encodeURIComponent(rawPrefix);
-      const res = await fetch(`${apiBase}/contents/${folder}?ref=${branch}`);
-      if (!res.ok) {
-        throw new Error(`GitHub API returned ${res.status} ${res.statusText}`);
+    async function tryResolve(prefix) {
+      statusEl.textContent = `Trying “${prefix}”…`;
+      const folder = encodeURIComponent(prefix);
+      try {
+        const res = await fetch(`${apiBase}/contents/${folder}?ref=${branch}`);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
       }
-      const dir = await res.json();
+    }
 
+    function buildCandidates(input) {
+      const upper = input.toUpperCase();
+      if (upper.startsWith('CHEM-')) return [input];
+
+      const isL = /^L\d+/i.test(input);
+      const digitMatch = input.match(/(\d+)/);
+      const digits = digitMatch ? digitMatch[1].length : 0;
+
+      let preferred = [];
+      if (isL) {
+        preferred = [`CHEM-HDBK-${input}`];
+      } else if (digits === 2) {
+        preferred = [`CHEM-CSRM-${input}`];
+      } else if (digits === 3) {
+        preferred = [`CHEM-STND-${input}`, `CHEM-MTHD-${input}`];
+      } else if (digits === 1) {
+        preferred = [`CHEM-PSRM-${input}`, `CHEM-GSRM-${input}`];
+      }
+
+      const fallbacks = [
+        `CHEM-${input}`,
+        `CHEM-HDBK-${input}`,
+        `CHEM-CSRM-${input}`,
+        `CHEM-PSRM-${input}`,
+        `CHEM-GSRM-${input}`,
+        `CHEM-STND-${input}`,
+        `CHEM-MTHD-${input}`
+      ];
+
+      return [...new Set([...preferred, ...fallbacks])];
+    }
+
+    let prefix = rawPrefix;
+    let dir = await tryResolve(prefix);
+
+    if (!dir && !prefix.toUpperCase().startsWith('CHEM-')) {
+      const candidates = buildCandidates(prefix);
+      for (const cand of candidates) {
+        dir = await tryResolve(cand);
+        if (dir) {
+          prefix = cand;
+          docNameEl.textContent = prefix;
+          break;
+        }
+      }
+    }
+
+    if (!dir) {
+      statusBox.hidden = true;
+      badQuery.textContent = rawPrefix;
+      noMatch.hidden = false;
+      showSearchUI();
+      return;
+    }
+
+    try {
       let pdfs = dir
-        .filter(item => item.type === 'file' && item.name.toLowerCase().endsWith('.pdf') && item.name.toLowerCase().startsWith(rawPrefix.toLowerCase()))
+        .filter(item => item.type === 'file' && item.name.toLowerCase().endsWith('.pdf') && item.name.toLowerCase().startsWith(prefix.toLowerCase()))
         .map(item => ({ name: item.name, path: item.path }));
 
       const archiveEntry = dir.find(item => item.type === 'dir' && item.name.toLowerCase() === 'archive');
@@ -161,7 +224,7 @@
           if (archiveRes.ok) {
             const archiveDir = await archiveRes.json();
             const archivePdfs = archiveDir
-              .filter(item => item.type === 'file' && item.name.toLowerCase().endsWith('.pdf') && item.name.toLowerCase().startsWith(rawPrefix.toLowerCase()))
+              .filter(item => item.type === 'file' && item.name.toLowerCase().endsWith('.pdf') && item.name.toLowerCase().startsWith(prefix.toLowerCase()))
               .map(item => ({ name: item.name, path: item.path }));
             pdfs = pdfs.concat(archivePdfs);
           }
@@ -172,7 +235,6 @@
         throw new Error('Folder exists but contains no matching PDFs');
       }
 
-      // Sort
       function getVersionInfo(filename) {
         const base = filename.replace(/\.pdf$/i, '');
         const match = base.match(/-([XR])(\d+)$/i);
@@ -195,7 +257,6 @@
       const latest = pdfs[0];
       const makeUrl = (path) => `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path.split('/').map(encodeURIComponent).join('/')}`;
 
-      // Dates (simplified – PDF first, then commit fallback)
       const dateMap = {};
       try {
         statusEl.textContent = 'Reading revision history…';
@@ -218,7 +279,6 @@
         console.warn('PDF parse failed', e);
       }
 
-      // Commit-date fallback for missing ones
       for (const pdf of pdfs) {
         const ver = getVersionInfo(pdf.name).version;
         if (!dateMap[ver]) {
@@ -230,7 +290,6 @@
         }
       }
 
-      // Build table
       let html = `<table><thead><tr><th>Version</th><th>Type</th><th>Date (YYYY-MM-DD)</th><th>Full name</th></tr></thead><tbody>`;
       pdfs.forEach((pdf, i) => {
         const info = getVersionInfo(pdf.name);
@@ -244,10 +303,9 @@
       html += '</tbody></table>';
       tableContainer.innerHTML = html;
 
-      statusEl.textContent = '';
+      statusBox.hidden = true;
       countdownBox.hidden = false;
 
-      // Countdown
       const REDIRECT_SECONDS = 5;
       let remaining = REDIRECT_SECONDS;
       let timer = null;
@@ -257,10 +315,8 @@
       function stopTimer() {
         if (timer) { clearInterval(timer); timer = null; }
         countdownBox.hidden = true;
-        // Re-show search and recent boxes, but keep the results table visible
         searchBox.hidden = false;
         recentBox.hidden = loadRecent().length === 0;
-        // Do NOT hide resultsArea
         searchInput.focus();
       }
       function startTimer() {
