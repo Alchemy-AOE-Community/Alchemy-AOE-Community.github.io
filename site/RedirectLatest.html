@@ -22,7 +22,6 @@
     .header-box p { margin: 0; text-align: left; }
     .search-box p, .recent-box p { margin: 0 0 0.75rem 0; }
     #status { margin: 0.5rem 0; }
-    .controls { margin: 1rem 0 1.5rem; }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -65,6 +64,19 @@
       margin-right: 0.5rem;
     }
     button.styled:hover { background: #f0f0f0; }
+    button.cancel-large {
+      display: block;
+      width: 100%;
+      padding: 0.8rem;
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      background: white;
+      color: black;
+      border: 3px solid black;
+      cursor: pointer;
+    }
+    button.cancel-large:hover { background: #f0f0f0; }
     .recent-box ul {
       margin: 0;
       padding-left: 1.2rem;
@@ -73,7 +85,7 @@
   </style>
 </head>
 <body>
-  <div class="search-box">
+  <div class="search-box" id="search-box">
     <p><strong>Search Specifications:</strong></p>
     <form id="search-form">
       <input type="text" id="search-input" placeholder="e.g. CHEM-CSRM-PL-01 or PL-01" autocomplete="off">
@@ -93,11 +105,9 @@
     </div>
     <p id="status">Loading…</p>
     <div class="countdown-box" id="countdown-box" hidden>
+      <button id="cancel" class="cancel-large">Cancel redirect &amp; choose a version</button>
       <p id="countdown"></p>
-      <div class="controls" id="controls" hidden>
-        <button id="open-latest" class="styled">Open latest now</button>
-        <button id="cancel" class="styled">Cancel &amp; choose a version</button>
-      </div>
+      <button id="open-latest" class="styled">Open latest now</button>
     </div>
     <div id="table-container"></div>
   </div>
@@ -113,15 +123,15 @@
 
   (async () => {
     const params = new URLSearchParams(location.search);
-    let prefix = (params.get('file') || '').trim();
+    let rawPrefix = (params.get('file') || '').trim();
     const statusEl = document.getElementById('status');
     const countdownEl = document.getElementById('countdown');
     const countdownBox = document.getElementById('countdown-box');
-    const controlsEl = document.getElementById('controls');
     const tableContainer = document.getElementById('table-container');
     const docNameEl = document.getElementById('doc-name');
     const searchForm = document.getElementById('search-form');
     const searchInput = document.getElementById('search-input');
+    const searchBox = document.getElementById('search-box');
     const recentBox = document.getElementById('recent-box');
     const recentList = document.getElementById('recent-list');
     const resultsArea = document.getElementById('results-area');
@@ -162,21 +172,74 @@
       window.location.href = `?file=${encodeURIComponent(q)}`;
     });
 
-    // If no prefix, stay in search mode
-    if (!prefix) {
+    // Show search UI helper
+    function showSearchUI() {
+      searchBox.hidden = false;
+      recentBox.hidden = loadRecent().length === 0;
+      resultsArea.hidden = true;
+      noMatch.hidden = true;
       searchInput.focus();
+    }
+
+    if (!rawPrefix) {
+      showSearchUI();
       return;
     }
 
-    // We have a prefix – try to load it
+    // Forgiving prefix resolution
+    async function tryResolve(prefix) {
+      const owner = 'Alchemy-AOE-Community';
+      const repo = 'CHEM-Published-Specifications';
+      const branch = 'download-to-click-links';
+      const apiBase = `https://api.github.com/repos/${owner}/${repo}`;
+      const folder = encodeURIComponent(prefix);
+      try {
+        const res = await fetch(`${apiBase}/contents/${folder}?ref=${branch}`);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      }
+    }
+
+    let prefix = rawPrefix;
+    let dir = await tryResolve(prefix);
+
+    // If raw fails and it doesn't start with CHEM-, try prepending
+    if (!dir && !prefix.toUpperCase().startsWith('CHEM-')) {
+      const candidates = [
+        `CHEM-${prefix}`,
+        `CHEM-CSRM-${prefix}`,
+        `CHEM-HDBK-${prefix}`,
+        `CHEM-PSRM-${prefix}`
+      ];
+      for (const cand of candidates) {
+        dir = await tryResolve(cand);
+        if (dir) {
+          prefix = cand;
+          break;
+        }
+      }
+    }
+
+    if (!dir) {
+      badQuery.textContent = rawPrefix;
+      noMatch.hidden = false;
+      showSearchUI();
+      return;
+    }
+
+    // We have a valid prefix – hide search UI while countdown runs
+    searchBox.hidden = true;
+    recentBox.hidden = true;
+    resultsArea.hidden = false;
     docNameEl.textContent = prefix;
-    addRecent(prefix);
-    searchInput.value = prefix;
+    addRecent(rawPrefix); // remember what the user typed
+    searchInput.value = rawPrefix;
 
     const owner = 'Alchemy-AOE-Community';
     const repo = 'CHEM-Published-Specifications';
     const branch = 'download-to-click-links';
-    const folder = encodeURIComponent(prefix);
     const apiBase = `https://api.github.com/repos/${owner}/${repo}`;
 
     async function fetchJson(url) {
@@ -204,17 +267,6 @@
       return rb.num - ra.num;
     }
 
-    let dir;
-    try {
-      dir = await fetchJson(`${apiBase}/contents/${folder}?ref=${branch}`);
-    } catch (e) {
-      // No match
-      badQuery.textContent = prefix;
-      noMatch.hidden = false;
-      searchInput.focus();
-      return;
-    }
-
     let pdfs = dir
       .filter(item => item.type === 'file' && item.name.toLowerCase().endsWith('.pdf') && item.name.toLowerCase().startsWith(prefix.toLowerCase()))
       .map(item => ({ name: item.name, path: item.path }));
@@ -231,19 +283,17 @@
     }
 
     if (!pdfs.length) {
-      badQuery.textContent = prefix;
+      badQuery.textContent = rawPrefix;
       noMatch.hidden = false;
-      searchInput.focus();
+      showSearchUI();
       return;
     }
 
-    // We have results – show the table area
-    resultsArea.hidden = false;
     pdfs.sort(compareVersions);
     const latest = pdfs[0];
     const makeUrl = (path) => `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path.split('/').map(encodeURIComponent).join('/')}`;
 
-    // Date extraction (PDF primary, commit fallback)
+    // Date extraction
     const pdfDateMap = {};
     try {
       statusEl.textContent = 'Reading revision history from latest PDF…';
@@ -290,7 +340,7 @@
       return dateMap[ver] || '—';
     }
 
-    // Build table (latest badge under the version number)
+    // Build table
     let html = `<table>
       <thead><tr><th>Version</th><th>Type</th><th>Date (YYYY-MM-DD)</th><th>Full name</th></tr></thead>
       <tbody>`;
@@ -316,7 +366,6 @@
 
     statusEl.textContent = '';
     countdownBox.hidden = false;
-    controlsEl.hidden = false;
 
     const REDIRECT_SECONDS = 5;
     let remaining = REDIRECT_SECONDS;
@@ -328,6 +377,8 @@
     function stopTimer() {
       if (timer) { clearInterval(timer); timer = null; }
       countdownBox.hidden = true;
+      // Re-show search UI after cancel
+      showSearchUI();
     }
     function startTimer() {
       updateCountdown();
