@@ -75,7 +75,7 @@
 <body>
   <div class="header-box">
     <h1>Search Results for <strong id="doc-name"></strong></h1>
-    <p>Select Version From Table Below<br>(YYYY-MM-DD)</p>
+    <p>Select Version From Table Below</p>
   </div>
   <p id="status">Loading…</p>
   <div class="countdown-box" id="countdown-box" hidden>
@@ -131,7 +131,7 @@
       if (!recent.length) { recentBox.hidden = true; return; }
       recentBox.hidden = false;
       recentList.innerHTML = recent.map(q => 
-        `<li><a href="RedirectLatest.html?file=${encodeURIComponent(q)}">${q}</a></li>`
+        `<li><a href="/RedirectLatest.html?file=${encodeURIComponent(q)}">${q}</a></li>`
       ).join('');
     }
     function addRecent(q) {
@@ -143,13 +143,13 @@
     }
     renderRecent();
 
-    // Search form handler
+    // Search form handler – absolute path so it always works
     searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
       let q = searchInput.value.trim();
       if (!q) return;
       addRecent(q);
-      window.location.href = `RedirectLatest.html?file=${encodeURIComponent(q)}`;
+      window.location.href = `/RedirectLatest.html?file=${encodeURIComponent(q)}`;
     });
 
     if (!prefix) {
@@ -276,16 +276,22 @@
       return dateMap[ver] || '—';
     }
 
-    // Build table
+    // Build table – Date column now shows the format
     let html = `<table>
-      <thead><tr><th>Version</th><th>Type</th><th>Date</th><th>Full name</th></tr></thead>
+      <thead><tr><th>Version</th><th>Type</th><th>Date (YYYY-MM-DD)</th><th>Full name</th></tr></thead>
       <tbody>`;
     pdfs.forEach((pdf, i) => {
       const info = getVersionInfo(pdf.name);
       const isLatest = i === 0;
       const url = makeUrl(pdf.path);
+      const versionCell = isLatest
+        ? `<div style="line-height:1.2;">
+             <a href="${url}" target="_blank" rel="noopener">${info.version}</a><br>
+             <span class="badge">latest</span>
+           </div>`
+        : `<a href="${url}" target="_blank" rel="noopener">${info.version}</a>`;
       html += `<tr${isLatest ? ' class="latest"' : ''}>
-        <td><a href="${url}" target="_blank" rel="noopener">${info.version}</a>${isLatest ? ' <span class="badge">latest</span>' : ''}</td>
+        <td>${versionCell}</td>
         <td>${info.type}</td>
         <td>${formatDate(info.version)}</td>
         <td><a href="${url}" target="_blank" rel="noopener">${pdf.name}</a></td>
