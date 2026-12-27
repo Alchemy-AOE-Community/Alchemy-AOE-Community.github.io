@@ -4,15 +4,35 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <title>Specification versions</title>
+  <title>Search Results</title>
   <link rel="stylesheet" href="/assets/main.css">
   <style>
     body { max-width: 50rem; margin: 2rem auto; padding: 0 1rem; }
-    h1 { margin-bottom: 0.5rem; }
+    .header-box, .search-box {
+      background: white;
+      border: 3px solid black;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .header-box h1 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.4rem;
+    }
+    .header-box p, .search-box p { margin: 0 0 0.75rem 0; }
     #status, #countdown { margin: 0.5rem 0; }
     .controls { margin: 1rem 0 1.5rem; }
-    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-    th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #e0e0e0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 3px solid black;
+      margin-top: 0.5rem;
+      margin-bottom: 2rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #333;
+    }
     th { background: #f5f5f5; font-weight: 600; }
     tr.latest { background: #e8f5e9; font-weight: 500; }
     .badge {
@@ -26,10 +46,24 @@
     }
     a { color: #0d6efd; }
     .error { color: #b02a37; }
+    .search-box input[type="text"] {
+      width: 70%;
+      padding: 0.4rem 0.6rem;
+      font-size: 1rem;
+      border: 1px solid #333;
+      margin-right: 0.5rem;
+    }
+    .search-box button {
+      padding: 0.4rem 0.9rem;
+      font-size: 1rem;
+    }
   </style>
 </head>
 <body>
-  <h1>Specification versions</h1>
+  <div class="header-box">
+    <h1>Search Results for <strong id="doc-name"></strong></h1>
+    <p>Select Version From Table Below</p>
+  </div>
   <p id="status">Loading…</p>
   <p id="countdown" hidden></p>
   <div class="controls" id="controls" hidden>
@@ -37,6 +71,14 @@
     <button id="cancel" class="btn" style="background:#6c757d;">Cancel &amp; choose a version</button>
   </div>
   <div id="table-container"></div>
+
+  <div class="search-box">
+    <p><strong>Search More Documents Here:</strong></p>
+    <form id="search-form">
+      <input type="text" id="search-input" placeholder="e.g. CHEM-CSRM-PL-01 or PL-01" autocomplete="off">
+      <button type="submit" class="btn">Search</button>
+    </form>
+  </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
@@ -48,11 +90,26 @@
     const countdownEl = document.getElementById('countdown');
     const controlsEl = document.getElementById('controls');
     const tableContainer = document.getElementById('table-container');
+    const docNameEl = document.getElementById('doc-name');
+    const searchForm = document.getElementById('search-form');
+    const searchInput = document.getElementById('search-input');
+
+    // Search form handler
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let q = searchInput.value.trim();
+      if (!q) return;
+      // If user typed a short form (e.g. PL-01), leave it as-is; the page expects the full prefix
+      // You can add normalization here later if desired
+      window.location.href = `RedirectLatest.html?file=${encodeURIComponent(q)}`;
+    });
 
     if (!prefix) {
       statusEl.innerHTML = '<span class="error">Error: no “?file=” parameter provided.</span>';
       return;
     }
+
+    docNameEl.textContent = prefix;
 
     const owner = 'Alchemy-AOE-Community';
     const repo = 'CHEM-Published-Specifications';
@@ -147,7 +204,7 @@
       console.warn('PDF date extraction failed', e);
     }
 
-    // 2) For any version missing a PDF date, fall back to commit date
+    // 2) Fallback to commit dates for any missing versions
     const dateMap = { ...pdfDateMap };
     const missing = pdfs.filter(pdf => !dateMap[getVersionInfo(pdf.name).version]);
     if (missing.length) {
@@ -158,7 +215,7 @@
           const iso = commits[0]?.commit?.committer?.date;
           if (iso) {
             const ver = getVersionInfo(pdf.name).version;
-            dateMap[ver] = iso.slice(0, 10); // YYYY-MM-DD
+            dateMap[ver] = iso.slice(0, 10);
           }
         } catch (e) {
           console.warn('Commit date fetch failed for', pdf.name, e);
@@ -188,7 +245,7 @@
     html += '</tbody></table>';
     tableContainer.innerHTML = html;
 
-    statusEl.textContent = `Found ${pdfs.length} version${pdfs.length === 1 ? '' : 's'} of ${prefix}.`;
+    statusEl.textContent = '';
     controlsEl.hidden = false;
 
     const REDIRECT_SECONDS = 8;
@@ -223,7 +280,6 @@
     document.getElementById('cancel').addEventListener('click', () => {
       stopTimer();
       controlsEl.hidden = true;
-      statusEl.textContent = `Choose a version of ${prefix}:`;
     });
     tableContainer.addEventListener('click', (e) => {
       if (e.target.closest('a')) stopTimer();
