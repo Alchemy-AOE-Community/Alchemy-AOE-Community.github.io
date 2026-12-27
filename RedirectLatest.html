@@ -2,80 +2,199 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!--
     RedirectLatest.html
     -------------------
     Purpose:
-      Redirects to the “latest” PDF in a subfolder whose name matches the
-      ?file=PREFIX query‐parameter.  Fits inside the
-      Alchemy-AOE-Community.github.io Pages site.
+      Shows available PDF revisions for a specification and redirects to the
+      latest after a short delay (unless the user cancels).
+      Fits inside the Alchemy-AOE-Community.github.io Pages site.
 
     Usage (for Writer/PDF links):
-      https://Alchemy-AOE-Community.github.io/RedirectLatest.html?file=PREFIX
+      https://alchemy-aoe-community.github.io/RedirectLatest.html?file=PREFIX
 
     Example:
       To point at the latest CHEM-HDBK-L2 file, use
-         https://Alchemy-AOE-Community.github.io/RedirectLatest.html?file=CHEM-HDBK-L2
+         https://alchemy-aoe-community.github.io/RedirectLatest.html?file=CHEM-HDBK-L2
 
     Notes:
       • PREFIX must exactly match the subfolder name under
         CHEM-Published-Specifications (branch download-to-click-links).
-      • The script will fetch GitHub’s API, sort names, and auto-redirect
-        clients to the raw.githubusercontent.com URL of the newest file.
+      • The page lists all matching PDFs (latest first).
+      • After 5 seconds it redirects to the newest file unless the user
+        clicks “Cancel” or chooses a specific version.
   -->
 
-  <title>Redirecting to latest PDF…</title>
-<script>
-(async () => {
-  // 1) Grab the caller’s prefix
-  const prefix = new URLSearchParams(location.search).get('file');
-  if (!prefix) {
-    document.body.textContent = 'Error: no “?file=” parameter provided.';
-    return;
-  }
+  <title>Specification versions</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      max-width: 40rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+      color: #222;
+    }
+    code { background: #eee; padding: 0.1em 0.35em; border-radius: 3px; }
+    #countdown { color: #555; font-weight: 500; }
+    .controls { margin: 1rem 0; }
+    button {
+      background: #0d6efd;
+      color: white;
+      border: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 4px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-right: 0.5rem;
+    }
+    button.secondary { background: #6c757d; }
+    button:hover { filter: brightness(1.08); }
+    ul { padding-left: 1.2rem; }
+    li.latest a { font-weight: 600; }
+    .badge {
+      display: inline-block;
+      background: #d1e7dd;
+      color: #0f5132;
+      font-size: 0.75rem;
+      padding: 0.1em 0.45em;
+      border-radius: 999px;
+      margin-left: 0.4rem;
+    }
+    a { color: #0d6efd; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .error { color: #b02a37; }
+  </style>
+</head>
+<body>
+  <h1>Specification versions</h1>
+  <p id="status">Loading…</p>
+  <p id="countdown" hidden></p>
+  <div class="controls" id="controls" hidden>
+    <button id="open-latest">Open latest now</button>
+    <button id="cancel" class="secondary">Cancel &amp; choose a version</button>
+  </div>
+  <div id="list"></div>
 
-  // 2) Repo info
-  const owner  = 'Alchemy-AOE-Community';
-  const repo   = 'CHEM-Published-Specifications';
-  const branch = 'download-to-click-links';
-  const folder = encodeURIComponent(prefix);
+  <script>
+  (async () => {
+    // 1) Grab the caller’s prefix
+    const prefix = new URLSearchParams(location.search).get('file');
+    const statusEl = document.getElementById('status');
+    const countdownEl = document.getElementById('countdown');
+    const controlsEl = document.getElementById('controls');
+    const listEl = document.getElementById('list');
 
-  // 3) Fetch folder listing
-  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${folder}?ref=${branch}`;
-  let dir;
-  try {
-    const res = await fetch(apiUrl);
-    if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
-    dir = await res.json();
-  } catch (e) {
-    document.body.textContent = `Error fetching folder “${prefix}”: ${e}`;
-    return;
-  }
+    if (!prefix) {
+      statusEl.innerHTML = '<span class="error">Error: no “?file=” parameter provided.</span>';
+      return;
+    }
 
-  // 4) Filter TO PDF files only, then natural-sort by name
-  const pdfNames = dir
-    .filter(item => item.type === 'file')                            // only real files
-    .map(item => item.name)
-    .filter(name => 
-      name.toLowerCase().startsWith(prefix.toLowerCase()) &&         // prefix match
-      name.toLowerCase().endsWith('.pdf')                            // .pdf extension
-    )
-    .sort((a, b) => 
-      a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
-    );
+    // 2) Repo info
+    const owner  = 'Alchemy-AOE-Community';
+    const repo   = 'CHEM-Published-Specifications';
+    const branch = 'download-to-click-links';
+    const folder = encodeURIComponent(prefix);
 
-  if (!pdfNames.length) {
-    document.body.textContent = `No PDF files beginning with “${prefix}” found.`;
-    return;
-  }
+    // 3) Fetch folder listing
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${folder}?ref=${branch}`;
+    let dir;
+    try {
+      const res = await fetch(apiUrl);
+      if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
+      dir = await res.json();
+    } catch (e) {
+      statusEl.innerHTML = `<span class="error">Error fetching folder “${prefix}”: ${e}</span>`;
+      return;
+    }
 
-  // 5) Redirect to the latest
-  const latestPdf = pdfNames.pop();
-  const targetUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${folder}/${latestPdf}`;
-  window.location.replace(targetUrl);
-})();
-</script>
+    // 4) Filter to PDF files only, then natural-sort (newest first)
+    const pdfNames = dir
+      .filter(item => item.type === 'file')
+      .map(item => item.name)
+      .filter(name =>
+        name.toLowerCase().startsWith(prefix.toLowerCase()) &&
+        name.toLowerCase().endsWith('.pdf')
+      )
+      .sort((a, b) =>
+        b.localeCompare(a, undefined, { numeric: true, sensitivity: 'base' })
+      );
 
+    if (!pdfNames.length) {
+      statusEl.textContent = `No PDF files beginning with “${prefix}” found.`;
+      return;
+    }
+
+    const latestPdf = pdfNames[0];
+    const makeUrl = (name) =>
+      `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${folder}/${encodeURIComponent(name)}`;
+
+    // 5) Build the list (latest highlighted)
+    let html = '<ul>';
+    pdfNames.forEach((name, i) => {
+      const isLatest = i === 0;
+      html += `<li${isLatest ? ' class="latest"' : ''}>
+        <a href="${makeUrl(name)}" target="_blank" rel="noopener">${name}</a>
+        ${isLatest ? '<span class="badge">latest</span>' : ''}
+      </li>`;
+    });
+    html += '</ul>';
+    listEl.innerHTML = html;
+
+    // 6) Show controls and start countdown
+    statusEl.textContent = `Found ${pdfNames.length} version${pdfNames.length === 1 ? '' : 's'} of ${prefix}.`;
+    controlsEl.hidden = false;
+
+    const REDIRECT_SECONDS = 5;
+    let remaining = REDIRECT_SECONDS;
+    let timer = null;
+
+    function updateCountdown() {
+      countdownEl.hidden = false;
+      countdownEl.textContent = `Opening the latest version in ${remaining} second${remaining === 1 ? '' : 's'}…`;
+    }
+
+    function stopTimer() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      countdownEl.hidden = true;
+    }
+
+    function startTimer() {
+      updateCountdown();
+      timer = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          stopTimer();
+          window.location.replace(makeUrl(latestPdf));
+        } else {
+          updateCountdown();
+        }
+      }, 1000);
+    }
+
+    document.getElementById('open-latest').addEventListener('click', () => {
+      stopTimer();
+      window.location.href = makeUrl(latestPdf);
+    });
+
+    document.getElementById('cancel').addEventListener('click', () => {
+      stopTimer();
+      controlsEl.hidden = true;
+      statusEl.textContent = `Choose a version of ${prefix}:`;
+    });
+
+    // Clicking any version link also cancels the timer
+    listEl.addEventListener('click', (e) => {
+      if (e.target.closest('a')) stopTimer();
+    });
+
+    startTimer();
+  })();
+  </script>
 </body>
 </html>
