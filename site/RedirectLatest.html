@@ -87,7 +87,6 @@
   async function buildDateMap(pdfs, latest, makeUrl, apiBase, branch, statusEl) {
     const dateMap = {};
 
-    // 1. Try to parse the revision table from the latest PDF
     try {
       statusEl.textContent = 'Reading revision history…';
       const pdfUrl = makeUrl(latest.path);
@@ -130,7 +129,6 @@
       console.warn('PDF revision-table parse failed', e);
     }
 
-    // 2. Fallback: GitHub commit dates for any version still missing
     const missing = pdfs.filter(pdf => {
       const ver = getVersionInfo(pdf.name).version;
       return !dateMap[ver];
@@ -160,6 +158,7 @@
   (async () => {
     const params = new URLSearchParams(location.search);
     const rawPrefix = (params.get('file') || '').trim();
+    const noRedirect = params.get('noredirect') === '1';
     const statusEl = document.getElementById('status');
     const statusBox = document.getElementById('status-box');
     const countdownEl = document.getElementById('countdown');
@@ -186,7 +185,9 @@
       const recent = loadRecent();
       if (!recent.length) { recentBox.hidden = true; return; }
       recentBox.hidden = false;
-      recentList.innerHTML = recent.map(q => `<li><a href="?file=${encodeURIComponent(q)}">${q}</a></li>`).join('');
+      recentList.innerHTML = recent.map(q => 
+        `<li><a href="?file=${encodeURIComponent(q)}&noredirect=1">${q}</a></li>`
+      ).join('');
     }
     function addRecent(q) {
       if (!q) return;
@@ -202,7 +203,7 @@
       const q = searchInput.value.trim();
       if (!q) return;
       addRecent(q);
-      window.location.href = `?file=${encodeURIComponent(q)}`;
+      window.location.href = `?file=${encodeURIComponent(q)}&noredirect=1`;
     });
 
     function showSearchUI() {
@@ -347,44 +348,52 @@
       tableContainer.innerHTML = html;
 
       statusBox.hidden = true;
-      countdownBox.hidden = false;
 
-      const REDIRECT_SECONDS = 5;
-      let remaining = REDIRECT_SECONDS;
-      let timer = null;
-      function updateCountdown() {
-        countdownEl.textContent = `Opening the latest version in ${remaining} second${remaining === 1 ? '' : 's'}…`;
-      }
-      function stopTimer() {
-        if (timer) { clearInterval(timer); timer = null; }
-        countdownBox.hidden = true;
+      // Only start the countdown/redirect if this was an external link (no noredirect flag)
+      if (!noRedirect) {
+        countdownBox.hidden = false;
+
+        const REDIRECT_SECONDS = 5;
+        let remaining = REDIRECT_SECONDS;
+        let timer = null;
+        function updateCountdown() {
+          countdownEl.textContent = `Opening the latest version in ${remaining} second${remaining === 1 ? '' : 's'}…`;
+        }
+        function stopTimer() {
+          if (timer) { clearInterval(timer); timer = null; }
+          countdownBox.hidden = true;
+          searchBox.hidden = false;
+          recentBox.hidden = loadRecent().length === 0;
+          searchInput.focus();
+        }
+        function startTimer() {
+          updateCountdown();
+          timer = setInterval(() => {
+            remaining--;
+            if (remaining <= 0) {
+              stopTimer();
+              window.location.replace(makeUrl(latest.path));
+            } else {
+              updateCountdown();
+            }
+          }, 1000);
+        }
+
+        document.getElementById('open-latest').addEventListener('click', () => {
+          stopTimer();
+          window.location.href = makeUrl(latest.path);
+        });
+        document.getElementById('cancel').addEventListener('click', stopTimer);
+        tableContainer.addEventListener('click', (e) => {
+          if (e.target.closest('a')) stopTimer();
+        });
+
+        startTimer();
+      } else {
+        // Came from search or recent — just show the table and the search UI
         searchBox.hidden = false;
         recentBox.hidden = loadRecent().length === 0;
-        searchInput.focus();
       }
-      function startTimer() {
-        updateCountdown();
-        timer = setInterval(() => {
-          remaining--;
-          if (remaining <= 0) {
-            stopTimer();
-            window.location.replace(makeUrl(latest.path));
-          } else {
-            updateCountdown();
-          }
-        }, 1000);
-      }
-
-      document.getElementById('open-latest').addEventListener('click', () => {
-        stopTimer();
-        window.location.href = makeUrl(latest.path);
-      });
-      document.getElementById('cancel').addEventListener('click', stopTimer);
-      tableContainer.addEventListener('click', (e) => {
-        if (e.target.closest('a')) stopTimer();
-      });
-
-      startTimer();
 
     } catch (err) {
       console.error(err);
