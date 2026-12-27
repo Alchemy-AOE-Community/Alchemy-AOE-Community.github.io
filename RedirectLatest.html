@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Specification versions</title>
   <style>
     body {
@@ -54,6 +57,9 @@
   <div id="list"></div>
 
   <script>
+  // Diagnostic alert — remove this line once we confirm the new code is running
+  alert('RedirectLatest script is running');
+
   (async () => {
     const prefix = new URLSearchParams(location.search).get('file');
     const statusEl = document.getElementById('status');
@@ -78,29 +84,25 @@
       return res.json();
     }
 
-    // Parse version from filename for correct ordering
-    // Xn < bare (OI) < Rn
     function getVersionRank(filename) {
       const base = filename.replace(/\.pdf$/i, '');
       const match = base.match(/-([XR])(\d+)$/i);
       if (match) {
         const type = match[1].toUpperCase();
         const num = parseInt(match[2], 10);
-        if (type === 'X') return { cat: 0, num };      // advanced
-        if (type === 'R') return { cat: 2, num };      // production
+        if (type === 'X') return { cat: 0, num };
+        if (type === 'R') return { cat: 2, num };
       }
-      // No suffix = Original Issue
       return { cat: 1, num: 0 };
     }
 
     function compareVersions(a, b) {
       const ra = getVersionRank(a.name);
       const rb = getVersionRank(b.name);
-      if (ra.cat !== rb.cat) return rb.cat - ra.cat;   // higher category first
-      return rb.num - ra.num;                          // higher number first
+      if (ra.cat !== rb.cat) return rb.cat - ra.cat;
+      return rb.num - ra.num;
     }
 
-    // Fetch main folder
     let dir;
     try {
       dir = await fetchJson(`${apiBase}/${folder}?ref=${branch}`);
@@ -115,7 +117,6 @@
                       item.name.toLowerCase().startsWith(prefix.toLowerCase()))
       .map(item => ({ name: item.name, path: item.path }));
 
-    // Include Archive subfolder if present
     const archiveEntry = dir.find(item => item.type === 'dir' && item.name.toLowerCase() === 'archive');
     if (archiveEntry) {
       try {
@@ -136,14 +137,12 @@
       return;
     }
 
-    // Sort by the versioning rules (newest first)
     pdfs.sort(compareVersions);
 
     const latest = pdfs[0];
     const makeUrl = (path) =>
       `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path.split('/').map(encodeURIComponent).join('/')}`;
 
-    // Build list
     let html = '<ul>';
     pdfs.forEach((pdf, i) => {
       const isLatest = i === 0;
