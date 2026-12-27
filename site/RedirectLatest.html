@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <title>Search Results</title>
+  <title>Search Specifications</title>
   <link rel="stylesheet" href="/assets/main.css">
   <style>
     body { max-width: 50rem; margin: 2rem auto; padding: 0 1rem; }
-    .header-box, .search-box, .countdown-box, .recent-box {
+    .header-box, .search-box, .countdown-box, .recent-box, .message-box {
       background: white;
       border: 3px solid black;
       padding: 1rem 1.25rem;
@@ -73,22 +73,8 @@
   </style>
 </head>
 <body>
-  <div class="header-box">
-    <h1>Search Results for <strong id="doc-name"></strong></h1>
-    <p>Select Version From Table Below</p>
-  </div>
-  <p id="status">Loading…</p>
-  <div class="countdown-box" id="countdown-box" hidden>
-    <p id="countdown"></p>
-    <div class="controls" id="controls" hidden>
-      <button id="open-latest" class="styled">Open latest now</button>
-      <button id="cancel" class="styled">Cancel &amp; choose a version</button>
-    </div>
-  </div>
-  <div id="table-container"></div>
-
   <div class="search-box">
-    <p><strong>Search More Documents Here:</strong></p>
+    <p><strong>Search Specifications:</strong></p>
     <form id="search-form">
       <input type="text" id="search-input" placeholder="e.g. CHEM-CSRM-PL-01 or PL-01" autocomplete="off">
       <button type="submit" class="styled">Search</button>
@@ -100,12 +86,34 @@
     <ul id="recent-list"></ul>
   </div>
 
+  <div id="results-area" hidden>
+    <div class="header-box">
+      <h1>Search Results for <strong id="doc-name"></strong></h1>
+      <p>Select Version From Table Below</p>
+    </div>
+    <p id="status">Loading…</p>
+    <div class="countdown-box" id="countdown-box" hidden>
+      <p id="countdown"></p>
+      <div class="controls" id="controls" hidden>
+        <button id="open-latest" class="styled">Open latest now</button>
+        <button id="cancel" class="styled">Cancel &amp; choose a version</button>
+      </div>
+    </div>
+    <div id="table-container"></div>
+  </div>
+
+  <div class="message-box" id="no-match" hidden>
+    <p class="error">No matching documents found for “<span id="bad-query"></span>”.</p>
+    <p>Try a different prefix or check the spelling.</p>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
   (async () => {
-    const prefix = new URLSearchParams(location.search).get('file');
+    const params = new URLSearchParams(location.search);
+    let prefix = (params.get('file') || '').trim();
     const statusEl = document.getElementById('status');
     const countdownEl = document.getElementById('countdown');
     const countdownBox = document.getElementById('countdown-box');
@@ -116,12 +124,14 @@
     const searchInput = document.getElementById('search-input');
     const recentBox = document.getElementById('recent-box');
     const recentList = document.getElementById('recent-list');
+    const resultsArea = document.getElementById('results-area');
+    const noMatch = document.getElementById('no-match');
+    const badQuery = document.getElementById('bad-query');
 
-    // Recent searches (localStorage)
+    // Recent searches
     function loadRecent() {
-      try {
-        return JSON.parse(localStorage.getItem('redirectLatestRecent') || '[]');
-      } catch { return []; }
+      try { return JSON.parse(localStorage.getItem('redirectLatestRecent') || '[]'); }
+      catch { return []; }
     }
     function saveRecent(list) {
       localStorage.setItem('redirectLatestRecent', JSON.stringify(list.slice(0, 8)));
@@ -130,35 +140,38 @@
       const recent = loadRecent();
       if (!recent.length) { recentBox.hidden = true; return; }
       recentBox.hidden = false;
-      recentList.innerHTML = recent.map(q => 
-        `<li><a href="/RedirectLatest.html?file=${encodeURIComponent(q)}">${q}</a></li>`
+      recentList.innerHTML = recent.map(q =>
+        `<li><a href="?file=${encodeURIComponent(q)}">${q}</a></li>`
       ).join('');
     }
     function addRecent(q) {
       if (!q) return;
-      let recent = loadRecent().filter(item => item !== q);
+      let recent = loadRecent().filter(item => item.toLowerCase() !== q.toLowerCase());
       recent.unshift(q);
       saveRecent(recent);
       renderRecent();
     }
     renderRecent();
 
-    // Search form handler – absolute path so it always works
+    // Search form
     searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
       let q = searchInput.value.trim();
       if (!q) return;
       addRecent(q);
-      window.location.href = `/RedirectLatest.html?file=${encodeURIComponent(q)}`;
+      window.location.href = `?file=${encodeURIComponent(q)}`;
     });
 
+    // If no prefix, stay in search mode
     if (!prefix) {
-      statusEl.innerHTML = '<span class="error">Error: no “?file=” parameter provided.</span>';
+      searchInput.focus();
       return;
     }
 
+    // We have a prefix – try to load it
     docNameEl.textContent = prefix;
-    addRecent(prefix); // remember the current search
+    addRecent(prefix);
+    searchInput.value = prefix;
 
     const owner = 'Alchemy-AOE-Community';
     const repo = 'CHEM-Published-Specifications';
@@ -191,12 +204,14 @@
       return rb.num - ra.num;
     }
 
-    // Fetch main folder + Archive
     let dir;
     try {
       dir = await fetchJson(`${apiBase}/contents/${folder}?ref=${branch}`);
     } catch (e) {
-      statusEl.innerHTML = `<span class="error">Error fetching folder “${prefix}”: ${e}</span>`;
+      // No match
+      badQuery.textContent = prefix;
+      noMatch.hidden = false;
+      searchInput.focus();
       return;
     }
 
@@ -216,15 +231,19 @@
     }
 
     if (!pdfs.length) {
-      statusEl.textContent = `No PDF files beginning with “${prefix}” found.`;
+      badQuery.textContent = prefix;
+      noMatch.hidden = false;
+      searchInput.focus();
       return;
     }
 
+    // We have results – show the table area
+    resultsArea.hidden = false;
     pdfs.sort(compareVersions);
     const latest = pdfs[0];
     const makeUrl = (path) => `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path.split('/').map(encodeURIComponent).join('/')}`;
 
-    // 1) Extract dates from the latest PDF
+    // Date extraction (PDF primary, commit fallback)
     const pdfDateMap = {};
     try {
       statusEl.textContent = 'Reading revision history from latest PDF…';
@@ -238,10 +257,8 @@
         const pageText = content.items.map(item => item.str).join(' ');
         fullText += pageText + '\n';
       }
-
       const revSectionMatch = fullText.match(/Revision History[:\s]*([\s\S]*?)(?:ALCHEMY AOE ALLIANCE|Page \d+ of \d+|REV:|$)/i);
       const section = revSectionMatch ? revSectionMatch[1] : fullText;
-
       const revRegex = /(X\d+|OI|R\d+)[\s\S]*?(\d{4}-\d{2}-\d{2})/gi;
       let m;
       while ((m = revRegex.exec(section)) !== null) {
@@ -253,7 +270,6 @@
       console.warn('PDF date extraction failed', e);
     }
 
-    // 2) Fallback to commit dates for any missing versions
     const dateMap = { ...pdfDateMap };
     const missing = pdfs.filter(pdf => !dateMap[getVersionInfo(pdf.name).version]);
     if (missing.length) {
@@ -266,9 +282,7 @@
             const ver = getVersionInfo(pdf.name).version;
             dateMap[ver] = iso.slice(0, 10);
           }
-        } catch (e) {
-          console.warn('Commit date fetch failed for', pdf.name, e);
-        }
+        } catch (e) { console.warn('Commit date fetch failed for', pdf.name, e); }
       }));
     }
 
@@ -276,7 +290,7 @@
       return dateMap[ver] || '—';
     }
 
-    // Build table – Date column now shows the format
+    // Build table (latest badge under the version number)
     let html = `<table>
       <thead><tr><th>Version</th><th>Type</th><th>Date (YYYY-MM-DD)</th><th>Full name</th></tr></thead>
       <tbody>`;
