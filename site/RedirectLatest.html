@@ -1,4 +1,3 @@
-html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +6,7 @@ html
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <title>Search Specifications</title>
   <link rel="stylesheet" href="/assets/main.css">
+  <script src="/assets/gh-token.js"></script>
   <style>
     body { max-width: 50rem; margin: 2rem auto; padding: 0 1rem; }
     .header-box, .search-box, .countdown-box, .recent-box, .message-box, .status-box {
@@ -78,9 +78,18 @@ html
     <p class="error" id="no-match-text">No documents match the search criterion.</p>
   </div>
 
-  <script src="https://cloudflare.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  // Helper: returns headers with token if available
+  function apiHeaders() {
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (window.GH_API_TOKEN) {
+      headers.Authorization = `Bearer ${window.GH_API_TOKEN}`;
+    }
+    return headers;
+  }
 
   function getVersionInfo(filename) {
     const base = filename.replace(/\.pdf$/i, '');
@@ -94,7 +103,7 @@ html
     return { version: 'OI', type: 'Original Issue', cat: 1, num: 0 };
   }
 
-  async function buildDateMap(pdfs, latest, makeUrl, statusEl) {
+  async function buildDateMap(pdfs, latest, makeUrl, apiBase, branch, statusEl) {
     const dateMap = {};
     try {
       statusEl.textContent = 'Reading revision history…';
@@ -128,12 +137,19 @@ html
       }
     } catch (e) { console.warn('PDF revision-table parse failed', e); }
 
-    // Fill any missing dates from pre-fetched commitDate in specs-manifest.json
-    for (const pdf of pdfs) {
-      const ver = getVersionInfo(pdf.name).version;
-      if (!dateMap[ver] && pdf.commitDate) {
-        dateMap[ver] = pdf.commitDate;
-      }
+    const missing = pdfs.filter(pdf => !dateMap[getVersionInfo(pdf.name).version]);
+    if (missing.length) {
+      statusEl.textContent = 'Fetching missing dates from commit history…';
+      await Promise.all(missing.map(async (pdf) => {
+        try {
+          const commits = await fetch(
+            `${apiBase}/commits?path=${encodeURIComponent(pdf.path)}&sha=${branch}&per_page=1`,
+            { headers: apiHeaders() }
+          ).then(r => r.json());
+          const iso = commits[0]?.commit?.committer?.date;
+          if (iso) dateMap[getVersionInfo(pdf.name).version] = iso.slice(0, 10);
+        } catch (e) { console.warn('Commit date fetch failed for', pdf.name, e); }
+      }));
     }
     return dateMap;
   }
@@ -142,17 +158,11 @@ html
   let definitionNotes = {};
   async function loadDefinitionNotes() {
     try {
-      const res = await fetch('https://githubusercontent.com');
+      const res = await fetch('https://raw.githubusercontent.com/Alchemy-AOE-Community/Alchemy-AOE-Community.github.io/main/site/resources/definition_notes.json');
       if (res.ok) definitionNotes = await res.json();
     } catch (e) {
       console.warn('Could not load definition notes', e);
     }
-  }
-
-  async function loadManifest() {
-    const res = await fetch('/assets/specs-manifest.json', { cache: 'no-cache' });
-    if (!res.ok) throw new Error('Could not load specifications manifest');
-    return await res.json();
   }
 
   function getDescription(folderName) {
@@ -163,21 +173,6 @@ html
       if (upper.includes(key)) return definitionNotes[key];
     }
     return '—';
-  }
-
-  function buildCandidates(input) {
-    const upper = input.toUpperCase();
-    if (upper.startsWith('CHEM-')) return [input];
-    const isL = /^L\d+/i.test(input);
-    const digitMatch = input.match(/(\d+)/);
-    const digits = digitMatch ? digitMatch[1].length : 0;
-    let preferred = [];
-    if (isL) preferred = [`CHEM-HDBK-${input}`];
-    else if (digits === 2) preferred = [`CHEM-CSRM-${input}`];
-    else if (digits === 3) preferred = [`CHEM-STND-${input}`, `CHEM-MTHD-${input}`];
-    else if (digits === 1) preferred = [`CHEM-PSRM-${input}`, `CHEM-GSRM-${input}`];
-    const fallbacks = [`CHEM-${input}`, `CHEM-HDBK-${input}`, `CHEM-CSRM-${input}`, `CHEM-PSRM-${input}`, `CHEM-GSRM-${input}`, `CHEM-STND-${input}`, `CHEM-MTHD-${input}`];
-    return [...new Set([...preferred, ...fallbacks])];
   }
 
   (async () => {
@@ -216,23 +211,25 @@ html
       const recent = loadRecent();
       if (!recent.length) { recentBox.hidden = true; return; }
       recentBox.hidden = false;
-      recentList.innerHTML = recent.map(q => <li><a href="?file=${encodeURIComponent(q)}&noredirect=1">${q}</a></li>).join('');
-      }
+      recentList.innerHTML = recent.map(q => `<li><a href="?file=${encodeURIComponent(q)}&noredirect=1">${q}</a></li>`).join('');
+    }
     function addRecent(q) {
       if (!q) return;
       let recent = loadRecent().filter(item => item.toLowerCase() !== q.toLowerCase());
       recent.unshift(q);
       saveRecent(recent);
       renderRecent();
-      }
-      renderRecent();
-      searchForm.addEventListener('submit', (e) => {
+    }
+    renderRecent();
+
+    searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const q = searchInput.value.trim();
       if (!q) return;
       addRecent(q);
-      window.location.href = ?file=${encodeURIComponent(q)}&noredirect=1;
-      });
+      window.location.href = `?file=${encodeURIComponent(q)}&noredirect=1`;
+    });
+
     function showSearchUI() {
       searchBox.hidden = false;
       recentBox.hidden = loadRecent().length === 0;
@@ -241,137 +238,214 @@ html
       noMatch.hidden = true;
       countdownBox.hidden = true;
       searchInput.focus();
-      }
-      if (!rawPrefix) {
+    }
+
+    if (!rawPrefix) {
       showSearchUI();
       return;
-      }
-      searchBox.hidden = true;
-      recentBox.hidden = true;
-      resultsArea.hidden = false;
-      suggestionsArea.hidden = true;
-      statusBox.hidden = false;
-      docNameEl.textContent = rawPrefix;
-      statusEl.textContent = Looking up “${rawPrefix}”…;
-      const owner = 'Alchemy-AOE-Community';
-      const repo = 'CHEM-Published-Specifications';
-      const branch = 'download-to-click-links';
-      let manifest;
+    }
+
+    searchBox.hidden = true;
+    recentBox.hidden = true;
+    resultsArea.hidden = false;
+    suggestionsArea.hidden = true;
+    statusBox.hidden = false;
+    docNameEl.textContent = rawPrefix;
+    statusEl.textContent = `Looking up “${rawPrefix}”…`;
+
+    const owner = 'Alchemy-AOE-Community';
+    const repo = 'CHEM-Published-Specifications';
+    const branch = 'download-to-click-links';
+    const apiBase = `https://api.github.com/repos/${owner}/${repo}`;
+
+    async function tryResolve(prefix) {
+      statusEl.textContent = `Trying “${prefix}”…`;
+      const folder = encodeURIComponent(prefix);
       try {
-      manifest = await loadManifest();
+        const res = await fetch(`${apiBase}/contents/${folder}?ref=${branch}`, { headers: apiHeaders() });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch { return null; }
+    }
+
+    function buildCandidates(input) {
+      const upper = input.toUpperCase();
+      if (upper.startsWith('CHEM-')) return [input];
+      const isL = /^L\d+/i.test(input);
+      const digitMatch = input.match(/(\d+)/);
+      const digits = digitMatch ? digitMatch[1].length : 0;
+      let preferred = [];
+      if (isL) preferred = [`CHEM-HDBK-${input}`];
+      else if (digits === 2) preferred = [`CHEM-CSRM-${input}`];
+      else if (digits === 3) preferred = [`CHEM-STND-${input}`, `CHEM-MTHD-${input}`];
+      else if (digits === 1) preferred = [`CHEM-PSRM-${input}`, `CHEM-GSRM-${input}`];
+      const fallbacks = [`CHEM-${input}`, `CHEM-HDBK-${input}`, `CHEM-CSRM-${input}`, `CHEM-PSRM-${input}`, `CHEM-GSRM-${input}`, `CHEM-STND-${input}`, `CHEM-MTHD-${input}`];
+      return [...new Set([...preferred, ...fallbacks])];
+    }
+
+    let prefix = rawPrefix;
+    let dir = await tryResolve(prefix);
+    if (!dir && !prefix.toUpperCase().startsWith('CHEM-')) {
+      const candidates = buildCandidates(prefix);
+      for (const cand of candidates) {
+        dir = await tryResolve(cand);
+        if (dir) { prefix = cand; docNameEl.textContent = prefix; break; }
+      }
+    }
+
+    if (!dir) {
+      statusEl.textContent = 'Searching for related documents…';
+      try {
+        let allItems = [];
+        let url = `${apiBase}/contents/?ref=${branch}&per_page=100`;
+        while (url) {
+          const res = await fetch(url, { headers: apiHeaders() });
+          if (!res.ok) throw new Error('Could not list repository root');
+          const pageItems = await res.json();
+          allItems = allItems.concat(pageItems);
+          const linkHeader = res.headers.get('Link');
+          url = null;
+          if (linkHeader) {
+            const nextMatch = linkHeader.match(/<([^>]+)>;\s*rel="next"/);
+            if (nextMatch) url = nextMatch[1];
+          }
+        }
+
+        const term = rawPrefix.toLowerCase();
+        const matches = allItems
+          .filter(item => item.type === 'dir' && item.name.toLowerCase().includes(term))
+          .map(item => item.name)
+          .sort();
+
+        resultsArea.hidden = true;
+        suggestionsArea.hidden = false;
+        suggestHeading.textContent = `Search Results for “${rawPrefix}”`;
+
+        if (matches.length) {
+          suggestSubtext.textContent = 'The following documents match the search criterion:';
+          let html = `<table><thead><tr><th>Document</th><th>Description</th><th>Action</th></tr></thead><tbody>`;
+          matches.forEach(name => {
+            const link = `?file=${encodeURIComponent(name)}&noredirect=1`;
+            const desc = getDescription(name);
+            html += `<tr><td>${name}</td><td>${desc}</td><td><a href="${link}">View Details</a></td></tr>`;
+          });
+          html += '</tbody></table>';
+          suggestionsContainer.innerHTML = html;
+        } else {
+          suggestSubtext.textContent = 'No documents match the search criterion.';
+          suggestionsContainer.innerHTML = '';
+        }
+
+        searchBox.hidden = false;
+        recentBox.hidden = loadRecent().length === 0;
+        statusBox.hidden = true;
+        return;
       } catch (e) {
-      console.error(e);
-      statusEl.innerHTML = <span class="error">Error: ${e.message}</span>;
+        console.warn('Suggestion search failed', e);
+      }
+
+      statusBox.hidden = true;
+      noMatchText.textContent = 'No documents match the search criterion.';
+      noMatch.hidden = false;
       showSearchUI();
       return;
+    }
+
+    try {
+      let pdfs = dir
+        .filter(item => item.type === 'file' && item.name.toLowerCase().endsWith('.pdf') && item.name.toLowerCase().startsWith(prefix.toLowerCase()))
+        .map(item => ({ name: item.name, path: item.path }));
+
+      const archiveEntry = dir.find(item => item.type === 'dir' && item.name.toLowerCase() === 'archive');
+      if (archiveEntry) {
+        try {
+          const archiveRes = await fetch(archiveEntry.url, { headers: apiHeaders() });
+          if (archiveRes.ok) {
+            const archiveDir = await archiveRes.json();
+            const archivePdfs = archiveDir
+              .filter(item => item.type === 'file' && item.name.toLowerCase().endsWith('.pdf') && item.name.toLowerCase().startsWith(prefix.toLowerCase()))
+              .map(item => ({ name: item.name, path: item.path }));
+            pdfs = pdfs.concat(archivePdfs);
+          }
+        } catch (e) { console.warn('Archive failed', e); }
       }
-      const folderNames = Object.keys(manifest.folders || {});
-      const findExactFolder = (name) =>
-      folderNames.find(k => k.toLowerCase() === name.toLowerCase()) || null;
-      let prefix = findExactFolder(rawPrefix);
-      if (!prefix && !rawPrefix.toUpperCase().startsWith('CHEM-')) {
-      for (const cand of buildCandidates(rawPrefix)) {
-      const match = findExactFolder(cand);
-      if (match) { prefix = match; break; }
-      }
-      }
-      if (!prefix) {
-      const term = rawPrefix.toLowerCase();
-      const matches = folderNames
-      .filter(name => name.toLowerCase().includes(term))
-      .sort();
-      resultsArea.hidden = true;
-      suggestionsArea.hidden = false;
-      suggestHeading.textContent = Search Results for “${rawPrefix}”;
-      if (matches.length) {
-      suggestSubtext.textContent = 'The following documents match the search criterion:';
-      let html = <table><thead><tr><th>Document</th><th>Description</th><th>Action</th></tr></thead><tbody>;
-      matches.forEach(name => {
-      const link = ?file=${encodeURIComponent(name)}&noredirect=1;
-      const desc = getDescription(name);
-      html += <tr><td>${name}</td><td>${desc}</td><td><a href="${link}">View Details</a></td></tr>;
-      });
-      html += '';
-      suggestionsContainer.innerHTML = html;
-      } else {
-      suggestSubtext.textContent = 'No documents match the search criterion.';
-      suggestionsContainer.innerHTML = '';
-      }
-      searchBox.hidden = false;
-      recentBox.hidden = loadRecent().length === 0;
-      statusBox.hidden = true;
-      return;
-      }
-      docNameEl.textContent = prefix;
-      try {
-      const pdfs = [...(manifest.folders[prefix] || [])];
+
       if (!pdfs.length) throw new Error('Folder exists but contains no matching PDFs');
-    function compareVersions(a, b) {
-      const ra = getVersionInfo(a.name);
-      const rb = getVersionInfo(b.name);
-      if (ra.cat !== rb.cat) return rb.cat - ra.cat;
-      return rb.num - ra.num;
+
+      function compareVersions(a, b) {
+        const ra = getVersionInfo(a.name);
+        const rb = getVersionInfo(b.name);
+        if (ra.cat !== rb.cat) return rb.cat - ra.cat;
+        return rb.num - ra.num;
       }
       pdfs.sort(compareVersions);
+
       const latest = pdfs[0];
-      const makeUrl = (path) => https://githubusercontent.com{owner}/${repo}/${branch}/${path.split('/').map(encodeURIComponent).join('/')};
-      const dateMap = await buildDateMap(pdfs, latest, makeUrl, statusEl);
-      let html = <table><thead><tr><th>Version</th><th>Type</th><th>Date (YYYY-MM-DD)</th><th>Full name</th></tr></thead><tbody>;
+      const makeUrl = (path) => `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path.split('/').map(encodeURIComponent).join('/')}`;
+
+      const dateMap = await buildDateMap(pdfs, latest, makeUrl, apiBase, branch, statusEl);
+
+      let html = `<table><thead><tr><th>Version</th><th>Type</th><th>Date (YYYY-MM-DD)</th><th>Full name</th></tr></thead><tbody>`;
       pdfs.forEach((pdf, i) => {
-      const info = getVersionInfo(pdf.name);
-      const isLatest = i === 0;
-      const url = makeUrl(pdf.path);
-      const versionCell = isLatest
-      ? <div style="line-height:1.2;"><a href="${url}" target="_blank" rel="noopener">${info.version}</a><br><span class="badge">latest</span></div>
-      : <a href="${url}" target="_blank" rel="noopener">${info.version}</a>;
-      html += <tr${isLatest ? ' class="latest"' : ''}><td>${versionCell}</td><td>${info.type}</td><td>${dateMap[info.version] || '—'}</td><td><a href="${url}" target="_blank" rel="noopener">${pdf.name}</a></td></tr>;
+        const info = getVersionInfo(pdf.name);
+        const isLatest = i === 0;
+        const url = makeUrl(pdf.path);
+        const versionCell = isLatest
+          ? `<div style="line-height:1.2;"><a href="${url}" target="_blank" rel="noopener">${info.version}</a><br><span class="badge">latest</span></div>`
+          : `<a href="${url}" target="_blank" rel="noopener">${info.version}</a>`;
+        html += `<tr${isLatest ? ' class="latest"' : ''}><td>${versionCell}</td><td>${info.type}</td><td>${dateMap[info.version] || '—'}</td><td><a href="${url}" target="_blank" rel="noopener">${pdf.name}</a></td></tr>`;
       });
-      html += '';
+      html += '</tbody></table>';
       tableContainer.innerHTML = html;
+
       statusBox.hidden = true;
+
       if (!noRedirect) {
-      countdownBox.hidden = false;
-      const REDIRECT_SECONDS = 5;
-      let remaining = REDIRECT_SECONDS;
-      let timer = null;
-    function updateCountdown() {
-      countdownEl.textContent = Opening the latest version in ${remaining} second${remaining === 1 ? '' : 's'}…;
-      }
-    function stopTimer() {
-      if (timer) { clearInterval(timer); timer = null; }
-      countdownBox.hidden = true;
-      searchBox.hidden = false;
-      recentBox.hidden = loadRecent().length === 0;
-      searchInput.focus();
-      }
-    function startTimer() {
-      updateCountdown();
-      timer = setInterval(() => {
-      remaining--;
-      if (remaining <= 0) {
-      stopTimer();
-      window.location.replace(makeUrl(latest.path));
-      } else updateCountdown();
-      }, 1000);
-      }
-      document.getElementById('open-latest').addEventListener('click', () => {
-      stopTimer();
-      window.location.href = makeUrl(latest.path);
-      });
-      document.getElementById('cancel').addEventListener('click', stopTimer);
-      tableContainer.addEventListener('click', (e) => {
-      if (e.target.closest('a')) stopTimer();
-      });
-      startTimer();
+        countdownBox.hidden = false;
+        const REDIRECT_SECONDS = 5;
+        let remaining = REDIRECT_SECONDS;
+        let timer = null;
+        function updateCountdown() {
+          countdownEl.textContent = `Opening the latest version in ${remaining} second${remaining === 1 ? '' : 's'}…`;
+        }
+        function stopTimer() {
+          if (timer) { clearInterval(timer); timer = null; }
+          countdownBox.hidden = true;
+          searchBox.hidden = false;
+          recentBox.hidden = loadRecent().length === 0;
+          searchInput.focus();
+        }
+        function startTimer() {
+          updateCountdown();
+          timer = setInterval(() => {
+            remaining--;
+            if (remaining <= 0) {
+              stopTimer();
+              window.location.replace(makeUrl(latest.path));
+            } else updateCountdown();
+          }, 1000);
+        }
+        document.getElementById('open-latest').addEventListener('click', () => {
+          stopTimer();
+          window.location.href = makeUrl(latest.path);
+        });
+        document.getElementById('cancel').addEventListener('click', stopTimer);
+        tableContainer.addEventListener('click', (e) => {
+          if (e.target.closest('a')) stopTimer();
+        });
+        startTimer();
       } else {
-      searchBox.hidden = false;
-      recentBox.hidden = loadRecent().length === 0;
+        searchBox.hidden = false;
+        recentBox.hidden = loadRecent().length === 0;
       }
-      } catch (err) {
+    } catch (err) {
       console.error(err);
-      statusEl.innerHTML = <span class="error">Error: ${err.message}</span>;
+      statusEl.innerHTML = `<span class="error">Error: ${err.message}</span>`;
       noMatchText.textContent = 'No documents match the search criterion.';
       noMatch.hidden = false;
       setTimeout(showSearchUI, 100);
-      }
-      })();
+    }
+  })();
+  </script>
+</body>
+</html>
