@@ -8,18 +8,20 @@
   <link rel="stylesheet" href="/assets/main.css">
   <style>
     body { max-width: 50rem; margin: 2rem auto; padding: 0 1rem; }
-    .header-box, .search-box {
+    .header-box, .search-box, .countdown-box, .recent-box {
       background: white;
       border: 3px solid black;
       padding: 1rem 1.25rem;
       margin-bottom: 1.5rem;
     }
     .header-box h1 {
-      margin: 0 0 0.5rem 0;
+      margin: 0 0 0.25rem 0;
       font-size: 1.4rem;
+      text-align: left;
     }
-    .header-box p, .search-box p { margin: 0 0 0.75rem 0; }
-    #status, #countdown { margin: 0.5rem 0; }
+    .header-box p { margin: 0; text-align: left; }
+    .search-box p, .recent-box p { margin: 0 0 0.75rem 0; }
+    #status { margin: 0.5rem 0; }
     .controls { margin: 1rem 0 1.5rem; }
     table {
       width: 100%;
@@ -29,8 +31,8 @@
       margin-bottom: 2rem;
     }
     th, td {
-      text-align: left;
-      padding: 0.5rem 0.75rem;
+      text-align: center;
+      padding: 0.35rem 0.5rem;
       border: 1px solid #333;
     }
     th { background: #f5f5f5; font-weight: 600; }
@@ -53,22 +55,35 @@
       border: 1px solid #333;
       margin-right: 0.5rem;
     }
-    .search-box button {
+    button.styled {
+      background: white;
+      color: black;
+      border: 2px solid black;
       padding: 0.4rem 0.9rem;
       font-size: 1rem;
+      cursor: pointer;
+      margin-right: 0.5rem;
     }
+    button.styled:hover { background: #f0f0f0; }
+    .recent-box ul {
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+    .recent-box li { margin: 0.25rem 0; }
   </style>
 </head>
 <body>
   <div class="header-box">
     <h1>Search Results for <strong id="doc-name"></strong></h1>
-    <p>Select Version From Table Below</p>
+    <p>Select Version From Table Below<br>(YYYY-MM-DD)</p>
   </div>
   <p id="status">Loading…</p>
-  <p id="countdown" hidden></p>
-  <div class="controls" id="controls" hidden>
-    <button id="open-latest" class="btn">Open latest now</button>
-    <button id="cancel" class="btn" style="background:#6c757d;">Cancel &amp; choose a version</button>
+  <div class="countdown-box" id="countdown-box" hidden>
+    <p id="countdown"></p>
+    <div class="controls" id="controls" hidden>
+      <button id="open-latest" class="styled">Open latest now</button>
+      <button id="cancel" class="styled">Cancel &amp; choose a version</button>
+    </div>
   </div>
   <div id="table-container"></div>
 
@@ -76,8 +91,13 @@
     <p><strong>Search More Documents Here:</strong></p>
     <form id="search-form">
       <input type="text" id="search-input" placeholder="e.g. CHEM-CSRM-PL-01 or PL-01" autocomplete="off">
-      <button type="submit" class="btn">Search</button>
+      <button type="submit" class="styled">Search</button>
     </form>
+  </div>
+
+  <div class="recent-box" id="recent-box" hidden>
+    <p><strong>Recent Searches:</strong></p>
+    <ul id="recent-list"></ul>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -88,19 +108,47 @@
     const prefix = new URLSearchParams(location.search).get('file');
     const statusEl = document.getElementById('status');
     const countdownEl = document.getElementById('countdown');
+    const countdownBox = document.getElementById('countdown-box');
     const controlsEl = document.getElementById('controls');
     const tableContainer = document.getElementById('table-container');
     const docNameEl = document.getElementById('doc-name');
     const searchForm = document.getElementById('search-form');
     const searchInput = document.getElementById('search-input');
+    const recentBox = document.getElementById('recent-box');
+    const recentList = document.getElementById('recent-list');
+
+    // Recent searches (localStorage)
+    function loadRecent() {
+      try {
+        return JSON.parse(localStorage.getItem('redirectLatestRecent') || '[]');
+      } catch { return []; }
+    }
+    function saveRecent(list) {
+      localStorage.setItem('redirectLatestRecent', JSON.stringify(list.slice(0, 8)));
+    }
+    function renderRecent() {
+      const recent = loadRecent();
+      if (!recent.length) { recentBox.hidden = true; return; }
+      recentBox.hidden = false;
+      recentList.innerHTML = recent.map(q => 
+        `<li><a href="RedirectLatest.html?file=${encodeURIComponent(q)}">${q}</a></li>`
+      ).join('');
+    }
+    function addRecent(q) {
+      if (!q) return;
+      let recent = loadRecent().filter(item => item !== q);
+      recent.unshift(q);
+      saveRecent(recent);
+      renderRecent();
+    }
+    renderRecent();
 
     // Search form handler
     searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
       let q = searchInput.value.trim();
       if (!q) return;
-      // If user typed a short form (e.g. PL-01), leave it as-is; the page expects the full prefix
-      // You can add normalization here later if desired
+      addRecent(q);
       window.location.href = `RedirectLatest.html?file=${encodeURIComponent(q)}`;
     });
 
@@ -110,6 +158,7 @@
     }
 
     docNameEl.textContent = prefix;
+    addRecent(prefix); // remember the current search
 
     const owner = 'Alchemy-AOE-Community';
     const repo = 'CHEM-Published-Specifications';
@@ -246,19 +295,19 @@
     tableContainer.innerHTML = html;
 
     statusEl.textContent = '';
+    countdownBox.hidden = false;
     controlsEl.hidden = false;
 
-    const REDIRECT_SECONDS = 8;
+    const REDIRECT_SECONDS = 5;
     let remaining = REDIRECT_SECONDS;
     let timer = null;
 
     function updateCountdown() {
-      countdownEl.hidden = false;
       countdownEl.textContent = `Opening the latest version in ${remaining} second${remaining === 1 ? '' : 's'}…`;
     }
     function stopTimer() {
       if (timer) { clearInterval(timer); timer = null; }
-      countdownEl.hidden = true;
+      countdownBox.hidden = true;
     }
     function startTimer() {
       updateCountdown();
@@ -279,7 +328,6 @@
     });
     document.getElementById('cancel').addEventListener('click', () => {
       stopTimer();
-      controlsEl.hidden = true;
     });
     tableContainer.addEventListener('click', (e) => {
       if (e.target.closest('a')) stopTimer();
