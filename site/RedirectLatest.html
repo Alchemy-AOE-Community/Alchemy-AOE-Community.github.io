@@ -35,6 +35,12 @@
   </style>
 </head>
 <body>
+  <div class="countdown-box" id="countdown-box" hidden>
+    <button id="cancel" class="cancel-large">Cancel redirect &amp; choose a version</button>
+    <p id="countdown"></p>
+    <button id="open-latest" class="styled">Open latest now</button>
+  </div>
+
   <div id="results-area" hidden>
     <div class="header-box">
       <h1>Search Results for <strong id="doc-name"></strong></h1>
@@ -43,18 +49,13 @@
     <div class="status-box" id="status-box">
       <p id="status">Loading…</p>
     </div>
-    <div class="countdown-box" id="countdown-box" hidden>
-      <button id="cancel" class="cancel-large">Cancel redirect &amp; choose a version</button>
-      <p id="countdown"></p>
-      <button id="open-latest" class="styled">Open latest now</button>
-    </div>
     <div id="table-container"></div>
   </div>
 
   <div id="suggestions-area" hidden>
     <div class="header-box">
-      <h1>Suggested Matches for “<strong id="suggest-query"></strong>”</h1>
-      <p>No exact folder match. Click a name below to view its versions.</p>
+      <h1 id="suggest-heading">Suggested Matches</h1>
+      <p id="suggest-subtext"></p>
     </div>
     <div id="suggestions-container"></div>
   </div>
@@ -73,7 +74,7 @@
   </div>
 
   <div class="message-box" id="no-match" hidden>
-    <p class="error">No matching documents found for “<span id="bad-query"></span>”.</p>
+    <p class="error" id="no-match-text">No documents match the search criterion.</p>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -158,9 +159,10 @@
     const resultsArea = document.getElementById('results-area');
     const suggestionsArea = document.getElementById('suggestions-area');
     const suggestionsContainer = document.getElementById('suggestions-container');
-    const suggestQuery = document.getElementById('suggest-query');
+    const suggestHeading = document.getElementById('suggest-heading');
+    const suggestSubtext = document.getElementById('suggest-subtext');
     const noMatch = document.getElementById('no-match');
-    const badQuery = document.getElementById('bad-query');
+    const noMatchText = document.getElementById('no-match-text');
 
     function loadRecent() {
       try { return JSON.parse(localStorage.getItem('redirectLatestRecent') || '[]'); }
@@ -198,6 +200,7 @@
       resultsArea.hidden = true;
       suggestionsArea.hidden = true;
       noMatch.hidden = true;
+      countdownBox.hidden = true;
       searchInput.focus();
     }
 
@@ -255,8 +258,7 @@
     }
 
     if (!dir) {
-      // Fallback: list root and find folders containing the search term
-      statusEl.textContent = 'Searching for related folders…';
+      statusEl.textContent = 'Searching for related documents…';
       try {
         const rootRes = await fetch(`${apiBase}/contents/?ref=${branch}`);
         if (!rootRes.ok) throw new Error('Could not list repository root');
@@ -267,10 +269,12 @@
           .map(item => item.name)
           .sort();
 
+        resultsArea.hidden = true;
+        suggestionsArea.hidden = false;
+        suggestHeading.textContent = `Search Results for “${rawPrefix}”`;
+
         if (matches.length) {
-          resultsArea.hidden = true;
-          suggestionsArea.hidden = false;
-          suggestQuery.textContent = rawPrefix;
+          suggestSubtext.textContent = 'The following documents match the search criterion:';
           let html = `<table><thead><tr><th>Document</th><th>Action</th></tr></thead><tbody>`;
           matches.forEach(name => {
             const link = `?file=${encodeURIComponent(name)}&noredirect=1`;
@@ -278,24 +282,26 @@
           });
           html += '</tbody></table>';
           suggestionsContainer.innerHTML = html;
-          searchBox.hidden = false;
-          recentBox.hidden = loadRecent().length === 0;
-          statusBox.hidden = true;
-          return;
+        } else {
+          suggestSubtext.textContent = 'No documents match the search criterion.';
+          suggestionsContainer.innerHTML = '';
         }
+
+        searchBox.hidden = false;
+        recentBox.hidden = loadRecent().length === 0;
+        statusBox.hidden = true;
+        return;
       } catch (e) {
         console.warn('Suggestion search failed', e);
       }
 
-      // Still nothing
       statusBox.hidden = true;
-      badQuery.textContent = rawPrefix;
+      noMatchText.textContent = 'No documents match the search criterion.';
       noMatch.hidden = false;
       showSearchUI();
       return;
     }
 
-    // Exact / resolved match — continue with normal version table
     try {
       let pdfs = dir
         .filter(item => item.type === 'file' && item.name.toLowerCase().endsWith('.pdf') && item.name.toLowerCase().startsWith(prefix.toLowerCase()))
@@ -386,7 +392,7 @@
     } catch (err) {
       console.error(err);
       statusEl.innerHTML = `<span class="error">Error: ${err.message}</span>`;
-      badQuery.textContent = rawPrefix;
+      noMatchText.textContent = 'No documents match the search criterion.';
       noMatch.hidden = false;
       setTimeout(showSearchUI, 100);
     }
