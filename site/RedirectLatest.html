@@ -6,6 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <title>Search Specifications</title>
   <link rel="stylesheet" href="/assets/main.css">
+  <script src="/assets/gh-token.js"></script>
   <style>
     body { max-width: 50rem; margin: 2rem auto; padding: 0 1rem; }
     .header-box, .search-box, .countdown-box, .recent-box, .message-box, .status-box {
@@ -81,6 +82,15 @@
   <script>
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
+  // Helper: returns headers with token if available
+  function apiHeaders() {
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (window.GH_API_TOKEN) {
+      headers.Authorization = `Bearer ${window.GH_API_TOKEN}`;
+    }
+    return headers;
+  }
+
   function getVersionInfo(filename) {
     const base = filename.replace(/\.pdf$/i, '');
     const match = base.match(/-([XR])(\d+)$/i);
@@ -132,7 +142,10 @@
       statusEl.textContent = 'Fetching missing dates from commit history…';
       await Promise.all(missing.map(async (pdf) => {
         try {
-          const commits = await fetch(`${apiBase}/commits?path=${encodeURIComponent(pdf.path)}&sha=${branch}&per_page=1`).then(r => r.json());
+          const commits = await fetch(
+            `${apiBase}/commits?path=${encodeURIComponent(pdf.path)}&sha=${branch}&per_page=1`,
+            { headers: apiHeaders() }
+          ).then(r => r.json());
           const iso = commits[0]?.commit?.committer?.date;
           if (iso) dateMap[getVersionInfo(pdf.name).version] = iso.slice(0, 10);
         } catch (e) { console.warn('Commit date fetch failed for', pdf.name, e); }
@@ -155,9 +168,7 @@
   function getDescription(folderName) {
     if (!folderName) return '—';
     const upper = folderName.toUpperCase();
-    // Exact key match (e.g. MTHD-002, STND-001)
     if (definitionNotes[upper]) return definitionNotes[upper];
-    // Category match (HDBK, PSRM, CSRM, GSRM, MTHD, STND)
     for (const key of Object.keys(definitionNotes)) {
       if (upper.includes(key)) return definitionNotes[key];
     }
@@ -251,7 +262,7 @@
       statusEl.textContent = `Trying “${prefix}”…`;
       const folder = encodeURIComponent(prefix);
       try {
-        const res = await fetch(`${apiBase}/contents/${folder}?ref=${branch}`);
+        const res = await fetch(`${apiBase}/contents/${folder}?ref=${branch}`, { headers: apiHeaders() });
         if (!res.ok) return null;
         return await res.json();
       } catch { return null; }
@@ -288,7 +299,7 @@
         let allItems = [];
         let url = `${apiBase}/contents/?ref=${branch}&per_page=100`;
         while (url) {
-          const res = await fetch(url);
+          const res = await fetch(url, { headers: apiHeaders() });
           if (!res.ok) throw new Error('Could not list repository root');
           const pageItems = await res.json();
           allItems = allItems.concat(pageItems);
@@ -348,7 +359,7 @@
       const archiveEntry = dir.find(item => item.type === 'dir' && item.name.toLowerCase() === 'archive');
       if (archiveEntry) {
         try {
-          const archiveRes = await fetch(archiveEntry.url);
+          const archiveRes = await fetch(archiveEntry.url, { headers: apiHeaders() });
           if (archiveRes.ok) {
             const archiveDir = await archiveRes.json();
             const archivePdfs = archiveDir
