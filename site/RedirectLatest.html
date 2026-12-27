@@ -4,34 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
   <title>Specification versions</title>
+  <link rel="stylesheet" href="/assets/main.css">
   <style>
-    body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      max-width: 40rem;
-      margin: 2rem auto;
-      padding: 0 1rem;
-      line-height: 1.5;
-      color: #222;
-    }
-    #countdown { color: #555; font-weight: 500; }
-    .controls { margin: 1rem 0; }
-    button {
-      background: #0d6efd;
-      color: white;
-      border: none;
-      padding: 0.45rem 0.9rem;
-      border-radius: 4px;
-      font-size: 0.95rem;
-      cursor: pointer;
-      margin-right: 0.5rem;
-    }
-    button.secondary { background: #6c757d; }
-    button:hover { filter: brightness(1.08); }
-    ul { padding-left: 1.2rem; }
-    li.latest a { font-weight: 600; }
+    body { max-width: 50rem; margin: 2rem auto; padding: 0 1rem; }
+    h1 { margin-bottom: 0.5rem; }
+    #status, #countdown { margin: 0.5rem 0; }
+    .controls { margin: 1rem 0 1.5rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #e0e0e0; }
+    th { background: #f5f5f5; font-weight: 600; }
+    tr.latest { background: #e8f5e9; font-weight: 500; }
     .badge {
       display: inline-block;
       background: #d1e7dd;
@@ -41,8 +24,7 @@
       border-radius: 999px;
       margin-left: 0.4rem;
     }
-    a { color: #0d6efd; text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    a { color: #0d6efd; }
     .error { color: #b02a37; }
   </style>
 </head>
@@ -51,32 +33,32 @@
   <p id="status">Loading…</p>
   <p id="countdown" hidden></p>
   <div class="controls" id="controls" hidden>
-    <button id="open-latest">Open latest now</button>
-    <button id="cancel" class="secondary">Cancel &amp; choose a version</button>
+    <button id="open-latest" class="btn">Open latest now</button>
+    <button id="cancel" class="btn" style="background:#6c757d;">Cancel &amp; choose a version</button>
   </div>
-  <div id="list"></div>
+  <div id="table-container"></div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
-  // Diagnostic alert — remove this line once we confirm the new code is running
-  alert('RedirectLatest script is running');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
   (async () => {
     const prefix = new URLSearchParams(location.search).get('file');
     const statusEl = document.getElementById('status');
     const countdownEl = document.getElementById('countdown');
     const controlsEl = document.getElementById('controls');
-    const listEl = document.getElementById('list');
+    const tableContainer = document.getElementById('table-container');
 
     if (!prefix) {
       statusEl.innerHTML = '<span class="error">Error: no “?file=” parameter provided.</span>';
       return;
     }
 
-    const owner  = 'Alchemy-AOE-Community';
-    const repo   = 'CHEM-Published-Specifications';
+    const owner = 'Alchemy-AOE-Community';
+    const repo = 'CHEM-Published-Specifications';
     const branch = 'download-to-click-links';
     const folder = encodeURIComponent(prefix);
-    const apiBase = `https://api.github.com/repos/${owner}/${repo}/contents`;
+    const apiBase = `https://api.github.com/repos/${owner}/${repo}`;
 
     async function fetchJson(url) {
       const res = await fetch(url);
@@ -84,37 +66,36 @@
       return res.json();
     }
 
-    function getVersionRank(filename) {
+    function getVersionInfo(filename) {
       const base = filename.replace(/\.pdf$/i, '');
       const match = base.match(/-([XR])(\d+)$/i);
       if (match) {
-        const type = match[1].toUpperCase();
-        const num = parseInt(match[2], 10);
-        if (type === 'X') return { cat: 0, num };
-        if (type === 'R') return { cat: 2, num };
+        const typeLetter = match[1].toUpperCase();
+        const num = match[2];
+        if (typeLetter === 'X') return { version: `X${num}`, type: 'Advanced Release', cat: 0, num: parseInt(num, 10) };
+        if (typeLetter === 'R') return { version: `R${num}`, type: 'Production Release', cat: 2, num: parseInt(num, 10) };
       }
-      return { cat: 1, num: 0 };
+      return { version: 'OI', type: 'Original Issue', cat: 1, num: 0 };
     }
 
     function compareVersions(a, b) {
-      const ra = getVersionRank(a.name);
-      const rb = getVersionRank(b.name);
+      const ra = getVersionInfo(a.name);
+      const rb = getVersionInfo(b.name);
       if (ra.cat !== rb.cat) return rb.cat - ra.cat;
       return rb.num - ra.num;
     }
 
+    // Fetch main folder + Archive
     let dir;
     try {
-      dir = await fetchJson(`${apiBase}/${folder}?ref=${branch}`);
+      dir = await fetchJson(`${apiBase}/contents/${folder}?ref=${branch}`);
     } catch (e) {
       statusEl.innerHTML = `<span class="error">Error fetching folder “${prefix}”: ${e}</span>`;
       return;
     }
 
     let pdfs = dir
-      .filter(item => item.type === 'file' &&
-                      item.name.toLowerCase().endsWith('.pdf') &&
-                      item.name.toLowerCase().startsWith(prefix.toLowerCase()))
+      .filter(item => item.type === 'file' && item.name.toLowerCase().endsWith('.pdf') && item.name.toLowerCase().startsWith(prefix.toLowerCase()))
       .map(item => ({ name: item.name, path: item.path }));
 
     const archiveEntry = dir.find(item => item.type === 'dir' && item.name.toLowerCase() === 'archive');
@@ -122,14 +103,10 @@
       try {
         const archiveDir = await fetchJson(archiveEntry.url);
         const archivePdfs = archiveDir
-          .filter(item => item.type === 'file' &&
-                          item.name.toLowerCase().endsWith('.pdf') &&
-                          item.name.toLowerCase().startsWith(prefix.toLowerCase()))
+          .filter(item => item.type === 'file' && item.name.toLowerCase().endsWith('.pdf') && item.name.toLowerCase().startsWith(prefix.toLowerCase()))
           .map(item => ({ name: item.name, path: item.path }));
         pdfs = pdfs.concat(archivePdfs);
-      } catch (e) {
-        console.warn('Could not read Archive folder:', e);
-      }
+      } catch (e) { console.warn('Archive read failed', e); }
     }
 
     if (!pdfs.length) {
@@ -138,26 +115,83 @@
     }
 
     pdfs.sort(compareVersions);
-
     const latest = pdfs[0];
-    const makeUrl = (path) =>
-      `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path.split('/').map(encodeURIComponent).join('/')}`;
+    const makeUrl = (path) => `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path.split('/').map(encodeURIComponent).join('/')}`;
 
-    let html = '<ul>';
+    // 1) Extract dates from the latest PDF
+    const pdfDateMap = {};
+    try {
+      statusEl.textContent = 'Reading revision history from latest PDF…';
+      const pdfUrl = makeUrl(latest.path);
+      const loadingTask = pdfjsLib.getDocument(pdfUrl);
+      const pdf = await loadingTask.promise;
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const pageText = content.items.map(item => item.str).join(' ');
+        fullText += pageText + '\n';
+      }
+
+      const revSectionMatch = fullText.match(/Revision History[:\s]*([\s\S]*?)(?:ALCHEMY AOE ALLIANCE|Page \d+ of \d+|REV:|$)/i);
+      const section = revSectionMatch ? revSectionMatch[1] : fullText;
+
+      const revRegex = /(X\d+|OI|R\d+)[\s\S]*?(\d{4}-\d{2}-\d{2})/gi;
+      let m;
+      while ((m = revRegex.exec(section)) !== null) {
+        const ver = m[1].toUpperCase();
+        const date = m[2];
+        if (!pdfDateMap[ver]) pdfDateMap[ver] = date;
+      }
+    } catch (e) {
+      console.warn('PDF date extraction failed', e);
+    }
+
+    // 2) For any version missing a PDF date, fall back to commit date
+    const dateMap = { ...pdfDateMap };
+    const missing = pdfs.filter(pdf => !dateMap[getVersionInfo(pdf.name).version]);
+    if (missing.length) {
+      statusEl.textContent = 'Fetching missing dates from commit history…';
+      await Promise.all(missing.map(async (pdf) => {
+        try {
+          const commits = await fetchJson(`${apiBase}/commits?path=${encodeURIComponent(pdf.path)}&sha=${branch}&per_page=1`);
+          const iso = commits[0]?.commit?.committer?.date;
+          if (iso) {
+            const ver = getVersionInfo(pdf.name).version;
+            dateMap[ver] = iso.slice(0, 10); // YYYY-MM-DD
+          }
+        } catch (e) {
+          console.warn('Commit date fetch failed for', pdf.name, e);
+        }
+      }));
+    }
+
+    function formatDate(ver) {
+      return dateMap[ver] || '—';
+    }
+
+    // Build table
+    let html = `<table>
+      <thead><tr><th>Version</th><th>Type</th><th>Date</th><th>Full name</th></tr></thead>
+      <tbody>`;
     pdfs.forEach((pdf, i) => {
+      const info = getVersionInfo(pdf.name);
       const isLatest = i === 0;
-      html += `<li${isLatest ? ' class="latest"' : ''}>
-        <a href="${makeUrl(pdf.path)}" target="_blank" rel="noopener">${pdf.name}</a>
-        ${isLatest ? '<span class="badge">latest</span>' : ''}
-      </li>`;
+      const url = makeUrl(pdf.path);
+      html += `<tr${isLatest ? ' class="latest"' : ''}>
+        <td><a href="${url}" target="_blank" rel="noopener">${info.version}</a>${isLatest ? ' <span class="badge">latest</span>' : ''}</td>
+        <td>${info.type}</td>
+        <td>${formatDate(info.version)}</td>
+        <td><a href="${url}" target="_blank" rel="noopener">${pdf.name}</a></td>
+      </tr>`;
     });
-    html += '</ul>';
-    listEl.innerHTML = html;
+    html += '</tbody></table>';
+    tableContainer.innerHTML = html;
 
     statusEl.textContent = `Found ${pdfs.length} version${pdfs.length === 1 ? '' : 's'} of ${prefix}.`;
     controlsEl.hidden = false;
 
-    const REDIRECT_SECONDS = 5;
+    const REDIRECT_SECONDS = 8;
     let remaining = REDIRECT_SECONDS;
     let timer = null;
 
@@ -165,15 +199,10 @@
       countdownEl.hidden = false;
       countdownEl.textContent = `Opening the latest version in ${remaining} second${remaining === 1 ? '' : 's'}…`;
     }
-
     function stopTimer() {
-      if (timer) {
-        clearInterval(timer);
-        timer = null;
-      }
+      if (timer) { clearInterval(timer); timer = null; }
       countdownEl.hidden = true;
     }
-
     function startTimer() {
       updateCountdown();
       timer = setInterval(() => {
@@ -191,14 +220,12 @@
       stopTimer();
       window.location.href = makeUrl(latest.path);
     });
-
     document.getElementById('cancel').addEventListener('click', () => {
       stopTimer();
       controlsEl.hidden = true;
       statusEl.textContent = `Choose a version of ${prefix}:`;
     });
-
-    listEl.addEventListener('click', (e) => {
+    tableContainer.addEventListener('click', (e) => {
       if (e.target.closest('a')) stopTimer();
     });
 
