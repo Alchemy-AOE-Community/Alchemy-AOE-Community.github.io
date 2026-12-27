@@ -7,13 +7,32 @@
   <title>Search Specifications</title>
   <link rel="stylesheet" href="/assets/main.css">
   <style>
-    body { max-width: 50rem; margin: 2rem auto; padding: 0 1rem; }
-    .header-box, .search-box, .countdown-box, .recent-box, .message-box, .status-box {
-      background: white;
-      border: 3px solid black;
-      padding: 1rem 1.25rem;
-      margin-bottom: 1.5rem;
-    }
+    .nav-box {
+        background: white;
+        border: 3px solid black;
+        padding: 0.75rem 1.25rem;
+        margin-bottom: 1.5rem;
+      }
+      a.styled-btn {
+        display: inline-block;
+        background: white;
+        color: black;
+        border: 2px solid black;
+        padding: 0.4rem 0.9rem;
+        font-size: 1rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      a.styled-btn:hover {
+        background: #f0f0f0;
+      }
+      body { max-width: 50rem; margin: 2rem auto; padding: 0 1rem; }
+      .header-box, .search-box, .countdown-box, .recent-box, .message-box, .status-box {
+        background: white;
+        border: 3px solid black;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+      }
     .header-box h1 { margin: 0 0 0.25rem 0; font-size: 1.4rem; text-align: left; }
     .header-box p { margin: 0; text-align: left; }
     .search-box p, .recent-box p { margin: 0 0 0.75rem 0; }
@@ -35,6 +54,10 @@
   </style>
 </head>
 <body>
+  <div class="nav-box">
+    <a href="/" class="styled-btn">← Alchemy AoE Community Home</a>
+  </div>
+
   <div class="countdown-box" id="countdown-box" hidden>
     <button id="cancel" class="cancel-large">Cancel redirect &amp; choose a version</button>
     <p id="countdown"></p>
