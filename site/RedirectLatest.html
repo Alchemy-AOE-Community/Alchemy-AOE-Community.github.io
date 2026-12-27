@@ -2,80 +2,208 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Specification versions</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      max-width: 40rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+      color: #222;
+    }
+    #countdown { color: #555; font-weight: 500; }
+    .controls { margin: 1rem 0; }
+    button {
+      background: #0d6efd;
+      color: white;
+      border: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 4px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-right: 0.5rem;
+    }
+    button.secondary { background: #6c757d; }
+    button:hover { filter: brightness(1.08); }
+    ul { padding-left: 1.2rem; }
+    li.latest a { font-weight: 600; }
+    .badge {
+      display: inline-block;
+      background: #d1e7dd;
+      color: #0f5132;
+      font-size: 0.75rem;
+      padding: 0.1em 0.45em;
+      border-radius: 999px;
+      margin-left: 0.4rem;
+    }
+    a { color: #0d6efd; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .error { color: #b02a37; }
+  </style>
+</head>
+<body>
+  <h1>Specification versions</h1>
+  <p id="status">Loading…</p>
+  <p id="countdown" hidden></p>
+  <div class="controls" id="controls" hidden>
+    <button id="open-latest">Open latest now</button>
+    <button id="cancel" class="secondary">Cancel &amp; choose a version</button>
+  </div>
+  <div id="list"></div>
 
-  <!--
-    RedirectLatest.html
-    -------------------
-    Purpose:
-      Redirects to the “latest” PDF in a subfolder whose name matches the
-      ?file=PREFIX query‐parameter.  Fits inside the
-      Alchemy-AOE-Community.github.io Pages site.
+  <script>
+  // Diagnostic alert — remove this line once we confirm the new code is running
+  alert('RedirectLatest script is running');
 
-    Usage (for Writer/PDF links):
-      https://Alchemy-AOE-Community.github.io/RedirectLatest.html?file=PREFIX
+  (async () => {
+    const prefix = new URLSearchParams(location.search).get('file');
+    const statusEl = document.getElementById('status');
+    const countdownEl = document.getElementById('countdown');
+    const controlsEl = document.getElementById('controls');
+    const listEl = document.getElementById('list');
 
-    Example:
-      To point at the latest CHEM-HDBK-L2 file, use
-         https://Alchemy-AOE-Community.github.io/RedirectLatest.html?file=CHEM-HDBK-L2
+    if (!prefix) {
+      statusEl.innerHTML = '<span class="error">Error: no “?file=” parameter provided.</span>';
+      return;
+    }
 
-    Notes:
-      • PREFIX must exactly match the subfolder name under
-        CHEM-Published-Specifications (branch download-to-click-links).
-      • The script will fetch GitHub’s API, sort names, and auto-redirect
-        clients to the raw.githubusercontent.com URL of the newest file.
-  -->
+    const owner  = 'Alchemy-AOE-Community';
+    const repo   = 'CHEM-Published-Specifications';
+    const branch = 'download-to-click-links';
+    const folder = encodeURIComponent(prefix);
+    const apiBase = `https://api.github.com/repos/${owner}/${repo}/contents`;
 
-  <title>Redirecting to latest PDF…</title>
-<script>
-(async () => {
-  // 1) Grab the caller’s prefix
-  const prefix = new URLSearchParams(location.search).get('file');
-  if (!prefix) {
-    document.body.textContent = 'Error: no “?file=” parameter provided.';
-    return;
-  }
+    async function fetchJson(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
+      return res.json();
+    }
 
-  // 2) Repo info
-  const owner  = 'Alchemy-AOE-Community';
-  const repo   = 'CHEM-Published-Specifications';
-  const branch = 'download-to-click-links';
-  const folder = encodeURIComponent(prefix);
+    function getVersionRank(filename) {
+      const base = filename.replace(/\.pdf$/i, '');
+      const match = base.match(/-([XR])(\d+)$/i);
+      if (match) {
+        const type = match[1].toUpperCase();
+        const num = parseInt(match[2], 10);
+        if (type === 'X') return { cat: 0, num };
+        if (type === 'R') return { cat: 2, num };
+      }
+      return { cat: 1, num: 0 };
+    }
 
-  // 3) Fetch folder listing
-  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${folder}?ref=${branch}`;
-  let dir;
-  try {
-    const res = await fetch(apiUrl);
-    if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
-    dir = await res.json();
-  } catch (e) {
-    document.body.textContent = `Error fetching folder “${prefix}”: ${e}`;
-    return;
-  }
+    function compareVersions(a, b) {
+      const ra = getVersionRank(a.name);
+      const rb = getVersionRank(b.name);
+      if (ra.cat !== rb.cat) return rb.cat - ra.cat;
+      return rb.num - ra.num;
+    }
 
-  // 4) Filter TO PDF files only, then natural-sort by name
-  const pdfNames = dir
-    .filter(item => item.type === 'file')                            // only real files
-    .map(item => item.name)
-    .filter(name => 
-      name.toLowerCase().startsWith(prefix.toLowerCase()) &&         // prefix match
-      name.toLowerCase().endsWith('.pdf')                            // .pdf extension
-    )
-    .sort((a, b) => 
-      a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
-    );
+    let dir;
+    try {
+      dir = await fetchJson(`${apiBase}/${folder}?ref=${branch}`);
+    } catch (e) {
+      statusEl.innerHTML = `<span class="error">Error fetching folder “${prefix}”: ${e}</span>`;
+      return;
+    }
 
-  if (!pdfNames.length) {
-    document.body.textContent = `No PDF files beginning with “${prefix}” found.`;
-    return;
-  }
+    let pdfs = dir
+      .filter(item => item.type === 'file' &&
+                      item.name.toLowerCase().endsWith('.pdf') &&
+                      item.name.toLowerCase().startsWith(prefix.toLowerCase()))
+      .map(item => ({ name: item.name, path: item.path }));
 
-  // 5) Redirect to the latest
-  const latestPdf = pdfNames.pop();
-  const targetUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${folder}/${latestPdf}`;
-  window.location.replace(targetUrl);
-})();
-</script>
+    const archiveEntry = dir.find(item => item.type === 'dir' && item.name.toLowerCase() === 'archive');
+    if (archiveEntry) {
+      try {
+        const archiveDir = await fetchJson(archiveEntry.url);
+        const archivePdfs = archiveDir
+          .filter(item => item.type === 'file' &&
+                          item.name.toLowerCase().endsWith('.pdf') &&
+                          item.name.toLowerCase().startsWith(prefix.toLowerCase()))
+          .map(item => ({ name: item.name, path: item.path }));
+        pdfs = pdfs.concat(archivePdfs);
+      } catch (e) {
+        console.warn('Could not read Archive folder:', e);
+      }
+    }
 
+    if (!pdfs.length) {
+      statusEl.textContent = `No PDF files beginning with “${prefix}” found.`;
+      return;
+    }
+
+    pdfs.sort(compareVersions);
+
+    const latest = pdfs[0];
+    const makeUrl = (path) =>
+      `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path.split('/').map(encodeURIComponent).join('/')}`;
+
+    let html = '<ul>';
+    pdfs.forEach((pdf, i) => {
+      const isLatest = i === 0;
+      html += `<li${isLatest ? ' class="latest"' : ''}>
+        <a href="${makeUrl(pdf.path)}" target="_blank" rel="noopener">${pdf.name}</a>
+        ${isLatest ? '<span class="badge">latest</span>' : ''}
+      </li>`;
+    });
+    html += '</ul>';
+    listEl.innerHTML = html;
+
+    statusEl.textContent = `Found ${pdfs.length} version${pdfs.length === 1 ? '' : 's'} of ${prefix}.`;
+    controlsEl.hidden = false;
+
+    const REDIRECT_SECONDS = 5;
+    let remaining = REDIRECT_SECONDS;
+    let timer = null;
+
+    function updateCountdown() {
+      countdownEl.hidden = false;
+      countdownEl.textContent = `Opening the latest version in ${remaining} second${remaining === 1 ? '' : 's'}…`;
+    }
+
+    function stopTimer() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      countdownEl.hidden = true;
+    }
+
+    function startTimer() {
+      updateCountdown();
+      timer = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          stopTimer();
+          window.location.replace(makeUrl(latest.path));
+        } else {
+          updateCountdown();
+        }
+      }, 1000);
+    }
+
+    document.getElementById('open-latest').addEventListener('click', () => {
+      stopTimer();
+      window.location.href = makeUrl(latest.path);
+    });
+
+    document.getElementById('cancel').addEventListener('click', () => {
+      stopTimer();
+      controlsEl.hidden = true;
+      statusEl.textContent = `Choose a version of ${prefix}:`;
+    });
+
+    listEl.addEventListener('click', (e) => {
+      if (e.target.closest('a')) stopTimer();
+    });
+
+    startTimer();
+  })();
+  </script>
 </body>
 </html>
