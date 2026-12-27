@@ -51,10 +51,18 @@
     <div id="table-container"></div>
   </div>
 
+  <div id="suggestions-area" hidden>
+    <div class="header-box">
+      <h1>Suggested Matches for “<strong id="suggest-query"></strong>”</h1>
+      <p>No exact folder match. Click a name below to view its versions.</p>
+    </div>
+    <div id="suggestions-container"></div>
+  </div>
+
   <div class="search-box" id="search-box">
     <p><strong>Search Specifications:</strong></p>
     <form id="search-form">
-      <input type="text" id="search-input" placeholder="e.g. CHEM-HDBK-L008 or PL-01" autocomplete="off">
+      <input type="text" id="search-input" placeholder="e.g. CHEM-HDBK-L008 or PSRM" autocomplete="off">
       <button type="submit" class="styled">Search</button>
     </form>
   </div>
@@ -86,13 +94,11 @@
 
   async function buildDateMap(pdfs, latest, makeUrl, apiBase, branch, statusEl) {
     const dateMap = {};
-
     try {
       statusEl.textContent = 'Reading revision history…';
       const pdfUrl = makeUrl(latest.path);
       const loadingTask = pdfjsLib.getDocument(pdfUrl);
       const pdf = await loadingTask.promise;
-
       const pageTexts = [];
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
@@ -100,58 +106,37 @@
         pageTexts.push(content.items.map(item => item.str).join(' '));
       }
       const fullDocText = pageTexts.join('\n');
-
       const headingMatches = [...fullDocText.matchAll(/Revision History[:\s]/gi)];
       if (headingMatches.length) {
         const lastHeading = headingMatches[headingMatches.length - 1];
         let tableText = fullDocText.slice(lastHeading.index);
-
         const revCount = (tableText.match(/(X\d+|OI|R\d+)/gi) || []).length;
         const dateCount = (tableText.match(/\d{4}-\d{2}-\d{2}/g) || []).length;
-
         if (revCount >= 1 && dateCount >= 1) {
           const revMatches = [...tableText.matchAll(/(X\d+|OI|R\d+)/gi)];
           const dateMatches = [...tableText.matchAll(/(\d{4}-\d{2}-\d{2})/g)];
-
           for (let i = 0; i < revMatches.length; i++) {
             const rev = revMatches[i][1].toUpperCase();
             const revPos = revMatches[i].index;
             const nextRevPos = (i + 1 < revMatches.length) ? revMatches[i + 1].index : tableText.length;
-
             const dateForThis = dateMatches.find(d => d.index > revPos && d.index < nextRevPos);
-            if (dateForThis && !dateMap[rev]) {
-              dateMap[rev] = dateForThis[1];
-            }
+            if (dateForThis && !dateMap[rev]) dateMap[rev] = dateForThis[1];
           }
         }
       }
-    } catch (e) {
-      console.warn('PDF revision-table parse failed', e);
-    }
+    } catch (e) { console.warn('PDF revision-table parse failed', e); }
 
-    const missing = pdfs.filter(pdf => {
-      const ver = getVersionInfo(pdf.name).version;
-      return !dateMap[ver];
-    });
-
+    const missing = pdfs.filter(pdf => !dateMap[getVersionInfo(pdf.name).version]);
     if (missing.length) {
       statusEl.textContent = 'Fetching missing dates from commit history…';
       await Promise.all(missing.map(async (pdf) => {
         try {
-          const commits = await fetch(
-            `${apiBase}/commits?path=${encodeURIComponent(pdf.path)}&sha=${branch}&per_page=1`
-          ).then(r => r.json());
+          const commits = await fetch(`${apiBase}/commits?path=${encodeURIComponent(pdf.path)}&sha=${branch}&per_page=1`).then(r => r.json());
           const iso = commits[0]?.commit?.committer?.date;
-          if (iso) {
-            const ver = getVersionInfo(pdf.name).version;
-            dateMap[ver] = iso.slice(0, 10);
-          }
-        } catch (e) {
-          console.warn('Commit date fetch failed for', pdf.name, e);
-        }
+          if (iso) dateMap[getVersionInfo(pdf.name).version] = iso.slice(0, 10);
+        } catch (e) { console.warn('Commit date fetch failed for', pdf.name, e); }
       }));
     }
-
     return dateMap;
   }
 
@@ -171,6 +156,9 @@
     const recentBox = document.getElementById('recent-box');
     const recentList = document.getElementById('recent-list');
     const resultsArea = document.getElementById('results-area');
+    const suggestionsArea = document.getElementById('suggestions-area');
+    const suggestionsContainer = document.getElementById('suggestions-container');
+    const suggestQuery = document.getElementById('suggest-query');
     const noMatch = document.getElementById('no-match');
     const badQuery = document.getElementById('bad-query');
 
@@ -185,9 +173,7 @@
       const recent = loadRecent();
       if (!recent.length) { recentBox.hidden = true; return; }
       recentBox.hidden = false;
-      recentList.innerHTML = recent.map(q => 
-        `<li><a href="?file=${encodeURIComponent(q)}&noredirect=1">${q}</a></li>`
-      ).join('');
+      recentList.innerHTML = recent.map(q => `<li><a href="?file=${encodeURIComponent(q)}&noredirect=1">${q}</a></li>`).join('');
     }
     function addRecent(q) {
       if (!q) return;
@@ -210,6 +196,7 @@
       searchBox.hidden = false;
       recentBox.hidden = loadRecent().length === 0;
       resultsArea.hidden = true;
+      suggestionsArea.hidden = true;
       noMatch.hidden = true;
       searchInput.focus();
     }
@@ -219,10 +206,10 @@
       return;
     }
 
-    // Hide search while loading results
     searchBox.hidden = true;
     recentBox.hidden = true;
     resultsArea.hidden = false;
+    suggestionsArea.hidden = true;
     statusBox.hidden = false;
     docNameEl.textContent = rawPrefix;
     statusEl.textContent = `Looking up “${rawPrefix}”…`;
@@ -239,59 +226,68 @@
         const res = await fetch(`${apiBase}/contents/${folder}?ref=${branch}`);
         if (!res.ok) return null;
         return await res.json();
-      } catch {
-        return null;
-      }
+      } catch { return null; }
     }
 
     function buildCandidates(input) {
       const upper = input.toUpperCase();
       if (upper.startsWith('CHEM-')) return [input];
-
       const isL = /^L\d+/i.test(input);
       const digitMatch = input.match(/(\d+)/);
       const digits = digitMatch ? digitMatch[1].length : 0;
-
       let preferred = [];
-      if (isL) {
-        preferred = [`CHEM-HDBK-${input}`];
-      } else if (digits === 2) {
-        preferred = [`CHEM-CSRM-${input}`];
-      } else if (digits === 3) {
-        preferred = [`CHEM-STND-${input}`, `CHEM-MTHD-${input}`];
-      } else if (digits === 1) {
-        preferred = [`CHEM-PSRM-${input}`, `CHEM-GSRM-${input}`];
-      }
-
-      const fallbacks = [
-        `CHEM-${input}`,
-        `CHEM-HDBK-${input}`,
-        `CHEM-CSRM-${input}`,
-        `CHEM-PSRM-${input}`,
-        `CHEM-GSRM-${input}`,
-        `CHEM-STND-${input}`,
-        `CHEM-MTHD-${input}`
-      ];
-
+      if (isL) preferred = [`CHEM-HDBK-${input}`];
+      else if (digits === 2) preferred = [`CHEM-CSRM-${input}`];
+      else if (digits === 3) preferred = [`CHEM-STND-${input}`, `CHEM-MTHD-${input}`];
+      else if (digits === 1) preferred = [`CHEM-PSRM-${input}`, `CHEM-GSRM-${input}`];
+      const fallbacks = [`CHEM-${input}`, `CHEM-HDBK-${input}`, `CHEM-CSRM-${input}`, `CHEM-PSRM-${input}`, `CHEM-GSRM-${input}`, `CHEM-STND-${input}`, `CHEM-MTHD-${input}`];
       return [...new Set([...preferred, ...fallbacks])];
     }
 
     let prefix = rawPrefix;
     let dir = await tryResolve(prefix);
-
     if (!dir && !prefix.toUpperCase().startsWith('CHEM-')) {
       const candidates = buildCandidates(prefix);
       for (const cand of candidates) {
         dir = await tryResolve(cand);
-        if (dir) {
-          prefix = cand;
-          docNameEl.textContent = prefix;
-          break;
-        }
+        if (dir) { prefix = cand; docNameEl.textContent = prefix; break; }
       }
     }
 
     if (!dir) {
+      // Fallback: list root and find folders containing the search term
+      statusEl.textContent = 'Searching for related folders…';
+      try {
+        const rootRes = await fetch(`${apiBase}/contents/?ref=${branch}`);
+        if (!rootRes.ok) throw new Error('Could not list repository root');
+        const rootItems = await rootRes.json();
+        const term = rawPrefix.toLowerCase();
+        const matches = rootItems
+          .filter(item => item.type === 'dir' && item.name.toLowerCase().includes(term))
+          .map(item => item.name)
+          .sort();
+
+        if (matches.length) {
+          resultsArea.hidden = true;
+          suggestionsArea.hidden = false;
+          suggestQuery.textContent = rawPrefix;
+          let html = `<table><thead><tr><th>Document</th><th>Action</th></tr></thead><tbody>`;
+          matches.forEach(name => {
+            const link = `?file=${encodeURIComponent(name)}&noredirect=1`;
+            html += `<tr><td>${name}</td><td><a href="${link}">View versions</a></td></tr>`;
+          });
+          html += '</tbody></table>';
+          suggestionsContainer.innerHTML = html;
+          searchBox.hidden = false;
+          recentBox.hidden = loadRecent().length === 0;
+          statusBox.hidden = true;
+          return;
+        }
+      } catch (e) {
+        console.warn('Suggestion search failed', e);
+      }
+
+      // Still nothing
       statusBox.hidden = true;
       badQuery.textContent = rawPrefix;
       noMatch.hidden = false;
@@ -299,6 +295,7 @@
       return;
     }
 
+    // Exact / resolved match — continue with normal version table
     try {
       let pdfs = dir
         .filter(item => item.type === 'file' && item.name.toLowerCase().endsWith('.pdf') && item.name.toLowerCase().startsWith(prefix.toLowerCase()))
@@ -318,9 +315,7 @@
         } catch (e) { console.warn('Archive failed', e); }
       }
 
-      if (!pdfs.length) {
-        throw new Error('Folder exists but contains no matching PDFs');
-      }
+      if (!pdfs.length) throw new Error('Folder exists but contains no matching PDFs');
 
       function compareVersions(a, b) {
         const ra = getVersionInfo(a.name);
@@ -352,7 +347,6 @@
 
       if (!noRedirect) {
         countdownBox.hidden = false;
-
         const REDIRECT_SECONDS = 5;
         let remaining = REDIRECT_SECONDS;
         let timer = null;
@@ -373,12 +367,9 @@
             if (remaining <= 0) {
               stopTimer();
               window.location.replace(makeUrl(latest.path));
-            } else {
-              updateCountdown();
-            }
+            } else updateCountdown();
           }, 1000);
         }
-
         document.getElementById('open-latest').addEventListener('click', () => {
           stopTimer();
           window.location.href = makeUrl(latest.path);
@@ -387,14 +378,11 @@
         tableContainer.addEventListener('click', (e) => {
           if (e.target.closest('a')) stopTimer();
         });
-
         startTimer();
       } else {
-        // From search / recent — show table first, then search boxes below
         searchBox.hidden = false;
         recentBox.hidden = loadRecent().length === 0;
       }
-
     } catch (err) {
       console.error(err);
       statusEl.innerHTML = `<span class="error">Error: ${err.message}</span>`;
