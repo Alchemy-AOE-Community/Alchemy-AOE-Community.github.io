@@ -203,7 +203,7 @@
         const loadingTask = pdfjsLib.getDocument(pdfUrl);
         const pdf = await loadingTask.promise;
         let fullText = '';
-        for (let i = 1; i <= Math.min(pdf.numPages, 5); i++) { // limit pages for speed
+        for (let i = 1; i <= Math.min(pdf.numPages, 5); i++) {
           const page = await pdf.getPage(i);
           const content = await page.getTextContent();
           fullText += content.items.map(item => item.str).join(' ') + '\n';
@@ -257,7 +257,11 @@
       function stopTimer() {
         if (timer) { clearInterval(timer); timer = null; }
         countdownBox.hidden = true;
-        showSearchUI();
+        // Re-show search and recent boxes, but keep the results table visible
+        searchBox.hidden = false;
+        recentBox.hidden = loadRecent().length === 0;
+        // Do NOT hide resultsArea
+        searchInput.focus();
       }
       function startTimer() {
         updateCountdown();
@@ -288,7 +292,6 @@
       statusEl.innerHTML = `<span class="error">Error: ${err.message}</span>`;
       badQuery.textContent = rawPrefix;
       noMatch.hidden = false;
-      // Keep results area visible so the error is seen, but allow search to reappear
       setTimeout(showSearchUI, 100);
     }
   })();
