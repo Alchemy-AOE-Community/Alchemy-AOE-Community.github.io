@@ -3,3 +3,43 @@
 ---
 
 @import "minima";
+
+.site-header .wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;   /* centers the whole header group */
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.site-title {
+  margin-right: 0; /* let the gap handle spacing */
+}
+
+.site-search {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+.site-search input[type="text"] {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #333;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  width: 14rem;
+}
+
+.site-search button {
+  margin-left: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  background: white;
+  border: 1px solid #333;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.site-search button:hover {
+  background: #f0f0f0;
+}
