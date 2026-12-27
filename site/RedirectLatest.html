@@ -141,7 +141,32 @@
     return dateMap;
   }
 
+  // Load definition notes once
+  let definitionNotes = {};
+  async function loadDefinitionNotes() {
+    try {
+      const res = await fetch('https://raw.githubusercontent.com/Alchemy-AOE-Community/Alchemy-AOE-Community.github.io/main/site/resources/definition_notes.json');
+      if (res.ok) definitionNotes = await res.json();
+    } catch (e) {
+      console.warn('Could not load definition notes', e);
+    }
+  }
+
+  function getDescription(folderName) {
+    if (!folderName) return '—';
+    const upper = folderName.toUpperCase();
+    // Exact key match (e.g. MTHD-002, STND-001)
+    if (definitionNotes[upper]) return definitionNotes[upper];
+    // Category match (HDBK, PSRM, CSRM, GSRM, MTHD, STND)
+    for (const key of Object.keys(definitionNotes)) {
+      if (upper.includes(key)) return definitionNotes[key];
+    }
+    return '—';
+  }
+
   (async () => {
+    await loadDefinitionNotes();
+
     const params = new URLSearchParams(location.search);
     const rawPrefix = (params.get('file') || '').trim();
     const noRedirect = params.get('noredirect') === '1';
@@ -290,7 +315,8 @@
           let html = `<table><thead><tr><th>Document</th><th>Description</th><th>Action</th></tr></thead><tbody>`;
           matches.forEach(name => {
             const link = `?file=${encodeURIComponent(name)}&noredirect=1`;
-            html += `<tr><td>${name}</td><td>—</td><td><a href="${link}">View Details</a></td></tr>`;
+            const desc = getDescription(name);
+            html += `<tr><td>${name}</td><td>${desc}</td><td><a href="${link}">View Details</a></td></tr>`;
           });
           html += '</tbody></table>';
           suggestionsContainer.innerHTML = html;
