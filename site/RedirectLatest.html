@@ -260,11 +260,23 @@
     if (!dir) {
       statusEl.textContent = 'Searching for related documents…';
       try {
-        const rootRes = await fetch(`${apiBase}/contents/?ref=${branch}`);
-        if (!rootRes.ok) throw new Error('Could not list repository root');
-        const rootItems = await rootRes.json();
+        let allItems = [];
+        let url = `${apiBase}/contents/?ref=${branch}&per_page=100`;
+        while (url) {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Could not list repository root');
+          const pageItems = await res.json();
+          allItems = allItems.concat(pageItems);
+          const linkHeader = res.headers.get('Link');
+          url = null;
+          if (linkHeader) {
+            const nextMatch = linkHeader.match(/<([^>]+)>;\s*rel="next"/);
+            if (nextMatch) url = nextMatch[1];
+          }
+        }
+
         const term = rawPrefix.toLowerCase();
-        const matches = rootItems
+        const matches = allItems
           .filter(item => item.type === 'dir' && item.name.toLowerCase().includes(term))
           .map(item => item.name)
           .sort();
@@ -275,10 +287,10 @@
 
         if (matches.length) {
           suggestSubtext.textContent = 'The following documents match the search criterion:';
-          let html = `<table><thead><tr><th>Document</th><th>Action</th></tr></thead><tbody>`;
+          let html = `<table><thead><tr><th>Document</th><th>Description</th><th>Action</th></tr></thead><tbody>`;
           matches.forEach(name => {
             const link = `?file=${encodeURIComponent(name)}&noredirect=1`;
-            html += `<tr><td>${name}</td><td><a href="${link}">View versions</a></td></tr>`;
+            html += `<tr><td>${name}</td><td>—</td><td><a href="${link}">View Details</a></td></tr>`;
           });
           html += '</tbody></table>';
           suggestionsContainer.innerHTML = html;
