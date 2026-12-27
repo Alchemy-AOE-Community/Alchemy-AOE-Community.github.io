@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '0 * * * *' # Rebuilds hourly to keep specs-manifest.json fresh
+  workflow_dispatch:    # Allows manual rebuilds from the Actions tab
 
 permissions:
   contents: read
@@ -21,14 +24,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate Specifications Manifest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/generate-manifest.js
+
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
           bundler-cache: true
-
-      - name: Write API token
-        run: echo "window.GH_API_TOKEN = '${{ secrets.GH_API_TOKEN }}';" > site/assets/gh-token.js
 
       - name: Build site
         run: |
