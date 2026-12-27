@@ -72,6 +72,91 @@
   <script>
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
+  function getVersionInfo(filename) {
+    const base = filename.replace(/\.pdf$/i, '');
+    const match = base.match(/-([XR])(\d+)$/i);
+    if (match) {
+      const typeLetter = match[1].toUpperCase();
+      const num = parseInt(match[2], 10);
+      if (typeLetter === 'X') return { version: `X${num}`, type: 'Advanced Release', cat: 0, num };
+      if (typeLetter === 'R') return { version: `R${num}`, type: 'Production Release', cat: 2, num };
+    }
+    return { version: 'OI', type: 'Original Issue', cat: 1, num: 0 };
+  }
+
+  async function buildDateMap(pdfs, latest, makeUrl, apiBase, branch, statusEl) {
+    const dateMap = {};
+
+    // 1. Try to parse the revision table from the latest PDF
+    try {
+      statusEl.textContent = 'Reading revision history…';
+      const pdfUrl = makeUrl(latest.path);
+      const loadingTask = pdfjsLib.getDocument(pdfUrl);
+      const pdf = await loadingTask.promise;
+
+      const pageTexts = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        pageTexts.push(content.items.map(item => item.str).join(' '));
+      }
+      const fullDocText = pageTexts.join('\n');
+
+      const headingMatches = [...fullDocText.matchAll(/Revision History[:\s]/gi)];
+      if (headingMatches.length) {
+        const lastHeading = headingMatches[headingMatches.length - 1];
+        let tableText = fullDocText.slice(lastHeading.index);
+
+        const revCount = (tableText.match(/(X\d+|OI|R\d+)/gi) || []).length;
+        const dateCount = (tableText.match(/\d{4}-\d{2}-\d{2}/g) || []).length;
+
+        if (revCount >= 1 && dateCount >= 1) {
+          const revMatches = [...tableText.matchAll(/(X\d+|OI|R\d+)/gi)];
+          const dateMatches = [...tableText.matchAll(/(\d{4}-\d{2}-\d{2})/g)];
+
+          for (let i = 0; i < revMatches.length; i++) {
+            const rev = revMatches[i][1].toUpperCase();
+            const revPos = revMatches[i].index;
+            const nextRevPos = (i + 1 < revMatches.length) ? revMatches[i + 1].index : tableText.length;
+
+            const dateForThis = dateMatches.find(d => d.index > revPos && d.index < nextRevPos);
+            if (dateForThis && !dateMap[rev]) {
+              dateMap[rev] = dateForThis[1];
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('PDF revision-table parse failed', e);
+    }
+
+    // 2. Fallback: GitHub commit dates for any version still missing
+    const missing = pdfs.filter(pdf => {
+      const ver = getVersionInfo(pdf.name).version;
+      return !dateMap[ver];
+    });
+
+    if (missing.length) {
+      statusEl.textContent = 'Fetching missing dates from commit history…';
+      await Promise.all(missing.map(async (pdf) => {
+        try {
+          const commits = await fetch(
+            `${apiBase}/commits?path=${encodeURIComponent(pdf.path)}&sha=${branch}&per_page=1`
+          ).then(r => r.json());
+          const iso = commits[0]?.commit?.committer?.date;
+          if (iso) {
+            const ver = getVersionInfo(pdf.name).version;
+            dateMap[ver] = iso.slice(0, 10);
+          }
+        } catch (e) {
+          console.warn('Commit date fetch failed for', pdf.name, e);
+        }
+      }));
+    }
+
+    return dateMap;
+  }
+
   (async () => {
     const params = new URLSearchParams(location.search);
     const rawPrefix = (params.get('file') || '').trim();
@@ -235,17 +320,6 @@
         throw new Error('Folder exists but contains no matching PDFs');
       }
 
-      function getVersionInfo(filename) {
-        const base = filename.replace(/\.pdf$/i, '');
-        const match = base.match(/-([XR])(\d+)$/i);
-        if (match) {
-          const typeLetter = match[1].toUpperCase();
-          const num = parseInt(match[2], 10);
-          if (typeLetter === 'X') return { version: `X${num}`, type: 'Advanced Release', cat: 0, num };
-          if (typeLetter === 'R') return { version: `R${num}`, type: 'Production Release', cat: 2, num };
-        }
-        return { version: 'OI', type: 'Original Issue', cat: 1, num: 0 };
-      }
       function compareVersions(a, b) {
         const ra = getVersionInfo(a.name);
         const rb = getVersionInfo(b.name);
@@ -257,38 +331,7 @@
       const latest = pdfs[0];
       const makeUrl = (path) => `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path.split('/').map(encodeURIComponent).join('/')}`;
 
-      const dateMap = {};
-      try {
-        statusEl.textContent = 'Reading revision history…';
-        const pdfUrl = makeUrl(latest.path);
-        const loadingTask = pdfjsLib.getDocument(pdfUrl);
-        const pdf = await loadingTask.promise;
-        let fullText = '';
-        for (let i = 1; i <= Math.min(pdf.numPages, 5); i++) {
-          const page = await pdf.getPage(i);
-          const content = await page.getTextContent();
-          fullText += content.items.map(item => item.str).join(' ') + '\n';
-        }
-        const revRegex = /(X\d+|OI|R\d+)[\s\S]*?(\d{4}-\d{2}-\d{2})/gi;
-        let m;
-        while ((m = revRegex.exec(fullText)) !== null) {
-          const ver = m[1].toUpperCase();
-          if (!dateMap[ver]) dateMap[ver] = m[2];
-        }
-      } catch (e) {
-        console.warn('PDF parse failed', e);
-      }
-
-      for (const pdf of pdfs) {
-        const ver = getVersionInfo(pdf.name).version;
-        if (!dateMap[ver]) {
-          try {
-            const commits = await fetch(`${apiBase}/commits?path=${encodeURIComponent(pdf.path)}&sha=${branch}&per_page=1`).then(r => r.json());
-            const iso = commits[0]?.commit?.committer?.date;
-            if (iso) dateMap[ver] = iso.slice(0, 10);
-          } catch {}
-        }
-      }
+      const dateMap = await buildDateMap(pdfs, latest, makeUrl, apiBase, branch, statusEl);
 
       let html = `<table><thead><tr><th>Version</th><th>Type</th><th>Date (YYYY-MM-DD)</th><th>Full name</th></tr></thead><tbody>`;
       pdfs.forEach((pdf, i) => {
