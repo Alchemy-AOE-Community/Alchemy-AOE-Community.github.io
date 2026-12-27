@@ -35,19 +35,6 @@
   </style>
 </head>
 <body>
-  <div class="search-box" id="search-box">
-    <p><strong>Search Specifications:</strong></p>
-    <form id="search-form">
-      <input type="text" id="search-input" placeholder="e.g. CHEM-HDBK-L008 or PL-01" autocomplete="off">
-      <button type="submit" class="styled">Search</button>
-    </form>
-  </div>
-
-  <div class="recent-box" id="recent-box" hidden>
-    <p><strong>Recent Searches:</strong></p>
-    <ul id="recent-list"></ul>
-  </div>
-
   <div id="results-area" hidden>
     <div class="header-box">
       <h1>Search Results for <strong id="doc-name"></strong></h1>
@@ -62,6 +49,19 @@
       <button id="open-latest" class="styled">Open latest now</button>
     </div>
     <div id="table-container"></div>
+  </div>
+
+  <div class="search-box" id="search-box">
+    <p><strong>Search Specifications:</strong></p>
+    <form id="search-form">
+      <input type="text" id="search-input" placeholder="e.g. CHEM-HDBK-L008 or PL-01" autocomplete="off">
+      <button type="submit" class="styled">Search</button>
+    </form>
+  </div>
+
+  <div class="recent-box" id="recent-box" hidden>
+    <p><strong>Recent Searches:</strong></p>
+    <ul id="recent-list"></ul>
   </div>
 
   <div class="message-box" id="no-match" hidden>
@@ -219,6 +219,7 @@
       return;
     }
 
+    // Hide search while loading results
     searchBox.hidden = true;
     recentBox.hidden = true;
     resultsArea.hidden = false;
@@ -349,7 +350,6 @@
 
       statusBox.hidden = true;
 
-      // Only start the countdown/redirect if this was an external link (no noredirect flag)
       if (!noRedirect) {
         countdownBox.hidden = false;
 
@@ -390,7 +390,7 @@
 
         startTimer();
       } else {
-        // Came from search or recent — just show the table and the search UI
+        // From search / recent — show table first, then search boxes below
         searchBox.hidden = false;
         recentBox.hidden = loadRecent().length === 0;
       }
