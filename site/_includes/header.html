@@ -1,5 +1,4 @@
 <header class="site-header" role="banner">
-
   <div class="wrapper">
     {%- assign default_paths = site.pages | map: "path" -%}
     {%- assign page_paths = site.header_pages | default: default_paths -%}
@@ -7,6 +6,7 @@
 
     {%- if page_paths -%}
       <nav class="site-nav">
+        <!-- existing nav code unchanged -->
         <input type="checkbox" id="nav-trigger" class="nav-trigger" />
         <label for="nav-trigger">
           <span class="menu-icon">
@@ -15,7 +15,6 @@
             </svg>
           </span>
         </label>
-
         <div class="trigger">
           {%- for path in page_paths -%}
             {%- assign nav_page = site.pages | where: "path", path | first -%}
@@ -26,5 +25,12 @@
         </div>
       </nav>
     {%- endif -%}
+
+    <!-- Search form -->
+    <form class="site-search" action="/RedirectLatest.html" method="get" style="display:inline-block; margin-left:1rem; vertical-align:middle;">
+      <input type="text" name="file" placeholder="Search specs (e.g. PSRM)" autocomplete="off" style="padding:0.3rem 0.6rem; border:1px solid #333; border-radius:4px; font-size:0.9rem;">
+      <input type="hidden" name="noredirect" value="1">
+      <button type="submit" style="margin-left:0.4rem; padding:0.3rem 0.7rem; background:white; border:1px solid #333; border-radius:4px; cursor:pointer; font-size:0.9rem;">Search</button>
+    </form>
   </div>
 </header>
